@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeiaFácil — Pare de Rasgar Dinheiro Pagando o Dobro em Shows e Cinemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif']
+          },
+          colors: {
+            ink: '#0B0F17',
+            emeraldBrand: '#00D67F',
+            limeFlash: '#B8FF3B',
+            dangerRed: '#FF3B30'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --snappy: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #0B0F17;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    input[type="range"] { accent-color: #00D67F; }
+
+    .spring-btn {
+      transition: transform 0.38s var(--spring), background-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .spring-btn:active { transform: scale(0.94); }
+    .spring-card {
+      transition: transform 0.42s var(--spring), box-shadow 0.3s ease;
+    }
+    .spring-card:hover { transform: translateY(-3px); }
+
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .ambient-sunburst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 780px;
+      height: 780px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(0, 214, 127, 0.13) 0deg 10deg,
+        transparent 10deg 22deg
+      );
+      border-radius: 50%;
+      animation: spinSlow 48s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 18s linear infinite;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+    .hero-card-float {
+      animation: floatCard 4.2s ease-in-out infinite;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(250%) skewX(-22deg); }
+    }
+    .holo-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+      animation: sheenSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulseSticker {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50% { transform: scale(1.07) rotate(2deg); }
+    }
+    .sticker-pulse {
+      animation: pulseSticker 2.8s var(--spring) infinite;
+    }
+    @keyframes popPrice {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); color: #059669; }
+      100% { transform: scale(1); }
+    }
+    .price-flash {
+      animation: popPrice 0.38s var(--spring);
+    }
+    @keyframes sheetSpringUp {
+      0% { opacity: 0; transform: translateY(48px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-spring {
+      animation: sheetSpringUp 0.44s var(--spring) both;
+    }
+    #brandFlashOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(184, 255, 59, 0.32), rgba(0, 214, 127, 0.22));
+      pointer-events: none;
+      opacity: 0;
+      z-index: 60;
+      transition: opacity 0.22s ease-out;
+    }
+    #brandFlashOverlay.active {
+      opacity: 1;
+      transition: opacity 0.06s ease-in;
+    }
+  </style>
+</head>
+<body class="antialiased pb-24 md:pb-0">
+
+  <div id="brandFlashOverlay" aria-hidden="true"></div>
+
+  <!-- Layer 3 Ambient Kinetic Marquee (Aggressive Hook Strip) -->
+  <div class="bg-ink text-limeFlash overflow-hidden py-2 border-b border-emerald-500/20">
+    <div class="marquee-track text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap">
+      <span class="mx-4">INTEIRA É O DOBRO DO PREÇO</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">PAGUE 50% EM SHOWS, CINEMAS E EVENTOS</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">100% LEGALIZADO (LEI 12.933/2013)</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">MESMO PARA QUEM JÁ SE FORMOU</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">INTEIRA É O DOBRO DO PREÇO</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">PAGUE 50% EM SHOWS, CINEMAS E EVENTOS</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">100% LEGALIZADO (LEI 12.933/2013)</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">MESMO PARA QUEM JÁ SE FORMOU</span>
+      <span class="text-emeraldBrand">•</span>
+    </div>
+  </div>
+
+  <!-- HOOK EM 1,5s: Aggressive Direct-Response Hero -->
+  <section class="relative overflow-hidden bg-ink text-white pt-8 pb-16 px-4">
+    <div class="ambient-sunburst" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emeraldBrand flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3" fill="#0B0F17"/>
+              <rect x="6" y="8.5" width="5" height="6.5" rx="1" fill="#00D67F"/>
+              <rect x="13" y="9" width="5" height="2" rx="1" fill="#B8FF3B"/>
+              <rect x="13" y="12.5" width="3.5" height="2" rx="1" fill="#00D67F"/>
+            </svg>
+          </div>
+          <span class="font-display text-xl font-extrabold tracking-tight">Meia<span class="text-emeraldBrand">Fácil</span></span>
+        </div>
+        <a href="#oferta" class="spring-btn min-h-[40px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-limeFlash text-ink text-xs font-display font-extrabold">
+          R$ 27,90 · Acesso Hoje
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-5 text-left">
+          <div class="inline-flex items-center gap-2 bg-rose-500/20 border border-rose-500/50 text-rose-200 px-3.5 py-1.5 rounded-full text-xs font-display font-bold">
+            <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+            PARE DE PAGAR O DOBRO EM TODO INGRESSO
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.04]">
+            Quem paga inteira hoje está <span class="text-limeFlash">rasgando dinheiro</span> sem saber desse atalho legal
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Mesmo já tendo se formado, você pode se matricular em um <strong>curso online gratuito de 40h+ em Instituto Federal</strong> e emitir sua <strong>CIE/DNE oficial no mesmo dia</strong>. O Web App MeiaFácil entrega tudo mastigado para você não ser recusado na análise.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <a href="#oferta" class="spring-btn min-h-[56px] bg-emeraldBrand hover:bg-limeFlash text-ink font-display font-extrabold text-base px-7 py-3.5 rounded-2xl shadow-lg shadow-emerald-500/30 transition flex items-center justify-center gap-2">
+              <span>QUERO PARAR DE PAGAR INTEIRA — R$ 27,90</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-limeFlash"></i> Liberação imediata no Pix</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-limeFlash"></i> Lei 12.933/2013</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-limeFlash"></i> Garantia total de 7 dias</span>
+          </div>
+        </div>
+
+        <!-- Floating Hero Student Card + Aggressive Price Shock Sticker -->
+        <div class="md:col-span-5 flex flex-col items-center relative">
+          <div class="sticker-pulse self-end mb-[-14px] mr-2 z-20 bg-limeFlash text-ink font-display text-xs font-extrabold px-3 py-1.5 rounded-full shadow-lg border-2 border-ink">
+            SHOW DE R$ 800 → R$ 400
+          </div>
+
+          <div class="hero-card-float holo-sheen relative overflow-hidden w-full max-w-[300px] rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-900 p-5 border border-white/25 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-display text-xs font-extrabold tracking-widest uppercase bg-ink/85 text-limeFlash px-2.5 py-1 rounded-lg">CIE · DNE 2026</span>
+              <span class="text-xs font-display font-bold text-white/90">OFICIAL</span>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-[72px] rounded-xl bg-white/20 border border-white/40 flex items-center justify-center shrink-0">
+                <i data-lucide="user-check" class="w-7 h-7 text-white"></i>
+              </div>
+              <div class="min-w-0 space-y-1">
+                <div class="font-display text-sm font-extrabold text-white truncate">CARTEIRINHA DIGITAL</div>
+                <div class="text-xs text-emerald-100 truncate">IFRS · Curso 40h+ Gratuito</div>
+                <div class="inline-flex items-center gap-1.5 text-[10px] font-bold bg-ink/40 px-2 py-0.5 rounded-md text-limeFlash">
+                  <span class="w-1.5 h-1.5 rounded-full bg-limeFlash"></span> Digital no mesmo dia
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-[11px] text-emerald-50">
+              <span>Válida em todo Brasil</span>
+              <span class="font-display font-bold text-limeFlash">QR CODE ATIVO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Price Shock Comparison: Inteira vs MeiaFácil -->
+  <section class="px-4 -mt-8 relative z-20">
+    <div class="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-white rounded-3xl border-2 border-rose-200 p-5 shadow-xl space-y-3">
+        <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-display font-extrabold">
+          <i data-lucide="trending-down" class="w-3.5 h-3.5"></i> SEM O MEIAFÁCIL (PAGANDO INTEIRA)
+        </div>
+        <ul class="space-y-2 text-sm text-slate-600">
+          <li class="flex justify-between border-b border-slate-100 pb-1.5"><span>2 Shows no ano</span><strong class="text-rose-600">R$ 800</strong></li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5"><span>2 Cinemas por mês</span><strong class="text-rose-600">R$ 1.056</strong></li>
+          <li class="flex justify-between pt-1 text-base font-extrabold text-ink"><span>Total gasto no ano</span><span class="text-rose-600">R$ 1.856</span></li>
+        </ul>
+      </div>
+
+      <div class="bg-ink text-white rounded-3xl border-2 border-emeraldBrand p-5 shadow-xl space-y-3">
+        <div class="inline-flex items-center gap-1.5 bg-limeFlash text-ink px-3 py-1 rounded-full text-xs font-display font-extrabold">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i> COM O MEIAFÁCIL (PAGANDO MEIA)
+        </div>
+        <ul class="space-y-2 text-sm text-slate-300">
+          <li class="flex justify-between border-b border-white/10 pb-1.5"><span>2 Shows no ano (50% OFF)</span><strong class="text-limeFlash">R$ 400</strong></li>
+          <li class="flex justify-between border-b border-white/10 pb-1.5"><span>2 Cinemas por mês (50% OFF)</span><strong class="text-limeFlash">R$ 528</strong></li>
+          <li class="flex justify-between pt-1 text-base font-extrabold text-white"><span>Você economiza no ano</span><span class="text-limeFlash">+R$ 928</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Savings Teaser -->
+  <section class="px-4 py-10">
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl border-2 border-ink p-6 sm:p-8 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-display font-extrabold uppercase tracking-wider text-emerald-700">Faça a sua conta agora</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-ink mt-0.5">Quanto dinheiro você está deixando na bilheteria?</h2>
+        </div>
+        <div class="bg-ink text-white rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
+          <div class="text-[11px] text-slate-300">Economia estimada / ano</div>
+          <div id="lpSavings" class="font-display text-3xl font-extrabold text-limeFlash">R$ 928</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex justify-between text-xs font-bold text-ink">
+            <span>Shows / Festivais no ano (R$ 400)</span>
+            <span id="lpShowsLabel" class="font-display text-emerald-700">2 shows</span>
+          </div>
+          <input id="lpShows" type="range" min="0" max="8" value="2" class="w-full" />
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex justify-between text-xs font-bold text-ink">
+            <span>Idas ao cinema por mês (R$ 44)</span>
+            <span id="lpMoviesLabel" class="font-display text-emerald-700">2/mês</span>
+          </div>
+          <input id="lpMovies" type="range" min="0" max="6" value="2" class="w-full" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Objection Crusher: Why 100% Legal -->
+  <section class="px-4 py-12 bg-slate-50">
+    <div class="max-w-3xl mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-display font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Zero golpe · Zero gambiarra</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink">Por que é 100% legal — e por que quem tenta sozinho toma recusa</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="spring-card bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-sm text-ink">Erro 1: Curso recusado</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Quem escolhe curso abaixo de 40h ou da área de Informática trava na análise da entidade emissora.</p>
+        </div>
+        <div class="spring-card bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <i data-lucide="image-off" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-sm text-ink">Erro 2: Selfie fora do 3x4</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Foto escura, cortada ou fora de proporção faz seu pedido voltar para a fila e atrasar dias.</p>
+        </div>
+        <div class="spring-card bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <i data-lucide="file-warning" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-sm text-ink">Erro 3: Portal errado</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Vários sites só aceitam faculdade. No MeiaFácil você recebe o caminho exato e os campos prontos para copiar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What's inside the Web App -->
+  <section class="px-4 py-12">
+    <div class="max-w-3xl mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <span class="inline-block bg-limeFlash text-ink text-[11px] font-display font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Tudo mastigado no celular</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink">O que você destrava em 10 segundos no Web App MeiaFácil</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="spring-card p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-ink text-limeFlash flex items-center justify-center">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-base text-ink">1. Catálogo Blindado de Cursos 40h+</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Lista já filtrada no Moodle do Instituto Federal (IFRS), válida para todos os estados, sem as áreas que dão recusa.</p>
+        </div>
+
+        <div class="spring-card p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-ink text-limeFlash flex items-center justify-center">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-base text-ink">2. Estúdio de Foto 3x4 Embutido</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Suba sua selfie, encaixe no guia pontilhado, ajuste o brilho e baixe pronta em 600×800px sem pagar fotógrafo.</p>
+        </div>
+
+        <div class="spring-card p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-ink text-limeFlash flex items-center justify-center">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-base text-ink">3. Checklist & Campos Copiáveis</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Toque em "Copiar" para preencher Instituição e Modalidade no formulário da entidade emissora sem chance de erro.</p>
+        </div>
+
+        <div class="spring-card p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-ink text-limeFlash flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-base text-ink">4. Simulador & Mapa de Benefícios</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Regras de portaria (por que evitar print), uso em shows/cinemas/jogos e tabela de descontos estudantis reais.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Offer Card (Aggressive Anchoring + Transparency) -->
+  <section id="oferta" class="px-4 py-12 bg-slate-50">
+    <div class="max-w-xl mx-auto bg-white rounded-3xl border-2 border-ink p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block bg-limeFlash text-ink text-xs font-display font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full">Condição Especial de Lançamento</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink">Acesso Vitalício ao MeiaFácil</h2>
+        <p class="text-xs text-slate-500">Menos que a metade de 1 único ingresso de cinema — para economizar o ano inteiro.</p>
+      </div>
+
+      <div class="space-y-2.5 text-sm text-slate-700 border-y border-slate-100 py-4">
+        <div class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> Web App completo (Cursos 40h+ + Estúdio 3x4 + Checklist)</div>
+        <div class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> Caminho oficial verificado (CIE/DNE digital no mesmo dia)</div>
+        <div class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> Atualizações de cursos 2026/2027 inclusas sem mensalidade</div>
+        <div class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> Garantia incondicional de 7 dias</div>
+      </div>
+
+      <!-- Interactive Order Bump -->
+      <label class="spring-btn block bg-amber-50 border-2 border-amber-300/80 rounded-2xl p-4 cursor-pointer hover:bg-amber-100/60 transition">
+        <div class="flex items-start gap-3">
+          <input id="orderBumpCheck" type="checkbox" class="mt-0.5 w-5 h-5 rounded accent-emerald-600 shrink-0" />
+          <div class="space-y-1">
+            <div class="font-display text-xs font-extrabold text-amber-950 uppercase">Adicionar Guia VIP de Benefícios (+ R$ 9,90)</div>
+            <p class="text-xs text-amber-900/80 leading-relaxed">
+              Mapa completo para ativar descontos estudantis em cinemas, shows, clubes de vantagem e plataformas elegíveis.
+            </p>
+          </div>
+        </div>
+      </label>
+
+      <div class="text-center space-y-1">
+        <div class="text-xs text-slate-400 line-through">De R$ 67,00</div>
+        <div class="font-display text-4xl sm:text-5xl font-extrabold text-ink">
+          <span id="finalPrice">R$ 27,90</span>
+        </div>
+        <div class="text-xs text-slate-500">Pagamento único via Pix ou Cartão · Acesso imediato</div>
+      </div>
+
+      <button id="btnCheckout" class="spring-btn min-h-[56px] w-full bg-emeraldBrand hover:bg-limeFlash text-ink font-display font-extrabold text-base py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+        <span>LIBERAR MEU ACESSO AGORA</span>
+        <i data-lucide="lock" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Mandatory Transparency Note -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-[11px] text-slate-600 leading-relaxed">
+        <strong>Transparência total (sem letras miúdas):</strong> os R$ 27,90 liberam o acesso vitalício ao Web App MeiaFácil. A emissão da carteirinha oficial (CIE/DNE) é feita exclusivamente por entidade estudantil autorizada pela Lei 12.933/2013, com taxa própria paga diretamente à entidade (referência ~R$ 65,90 para Física + Digital). Não funciona para transporte público.
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="px-4 py-12">
+    <div class="max-w-2xl mx-auto space-y-4">
+      <h2 class="font-display text-2xl font-extrabold text-center text-ink">Perguntas Frequentes</h2>
+      <div id="lpFaq" class="divide-y divide-slate-200 border-y border-slate-200"></div>
+    </div>
+  </section>
+
+  <footer class="bg-ink text-slate-400 text-xs text-center py-8 px-4 space-y-2">
+    <p class="font-display font-bold text-slate-200">MeiaFácil · Assistente Independente de Documentação Estudantil</p>
+    <p>Este site não é afiliado à Meta, TikTok ou a órgãos governamentais. Não emitimos documentos falsos.</p>
+  </footer>
+
+  <!-- Sticky Mobile Thumb-Zone CTA -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5">
+    <a href="#oferta" class="spring-btn min-h-[48px] flex items-center justify-between w-full bg-emeraldBrand text-ink font-display font-extrabold text-sm px-4 py-3 rounded-xl shadow-lg">
+      <span>Parar de Pagar Inteira</span>
+      <span id="stickyPrice" class="bg-ink text-limeFlash text-xs px-2.5 py-1 rounded-lg">R$ 27,90</span>
+    </a>
+  </div>
+
+  <!-- Checkout Config Sheet Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-spring bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-extrabold text-ink">Checkout Pronto para Conectar</h3>
+        <button id="closeCheckoutModal" class="spring-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-ink rounded-full">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Substitua <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-emerald-700">LP_CONFIG.checkoutUrl</code> no topo do script pelo link do seu checkout (Cakto, Kiwify ou Kirvano). Total selecionado: <strong id="modalTotal">R$ 27,90</strong>.
+      </p>
+      <button id="okCheckoutModal" class="spring-btn min-h-[48px] w-full bg-ink hover:bg-slate-800 text-limeFlash font-display font-extrabold text-sm py-3 rounded-2xl transition">
+        Entendi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const LP_CONFIG = {
+      checkoutUrl: 'https://pay.cakto.com.br/cgur7co_1583414',
+      basePrice: 27.90,
+      bumpPrice: 9.90
+    };
+
+    const LP_FAQS = [
+      { q: 'Isso é 100% legalizado? A carteirinha é oficial?', a: 'Sim. Você faz matrícula real em um curso online gratuito de 40h+ de Instituto Federal e solicita a CIE/DNE oficial junto à entidade estudantil legitimada pela Lei nº 12.933/2013.' },
+      { q: 'O valor de R$ 27,90 já inclui a taxa da carteirinha?', a: 'Não. Os R$ 27,90 liberam acesso vitalício ao Web App MeiaFácil (catálogo filtrado, estúdio de foto 3x4, checklist e campos copiáveis). A taxa de emissão (~R$ 65,90 para Física + Digital) é paga diretamente à entidade emissora.' },
+      { q: 'Funciona no meu estado e para quem já se formou?', a: 'Sim. Os cursos online do IFRS aceitam alunos de todo o Brasil, independentemente da idade ou escolaridade anterior.' },
+      { q: 'Funciona para ônibus ou metrô?', a: 'Não. A CIE/DNE nacional vale para meia-entrada em shows, cinemas, teatros e eventos esportivos. Transporte escolar segue regras municipais.' },
+      { q: 'Quanto tempo demora para liberar a versão digital?', a: 'Após o envio dos documentos no formulário da entidade emissora, a versão digital costuma ser liberada no mesmo dia (média de até 2 horas úteis em horário comercial).' },
+      { q: 'E se eu não gostar do Web App?', a: 'Você tem 7 dias de garantia incondicional pela plataforma de pagamento.' }
+    ];
+
+    function triggerBrandFlash() {
+      const el = document.getElementById('brandFlashOverlay');
+      el.classList.add('active');
+      setTimeout(() => el.classList.remove('active'), 160);
+    }
+
+    function updateLpCalc(animate = false) {
+      const shows = Number(document.getElementById('lpShows').value);
+      const movies = Number(document.getElementById('lpMovies').value);
+      document.getElementById('lpShowsLabel').textContent = shows + (shows === 1 ? ' show' : ' shows');
+      document.getElementById('lpMoviesLabel').textContent = movies + '/mês';
+      const total = Math.round(shows * 200 + movies * 12 * 22);
+      const el = document.getElementById('lpSavings');
+      el.textContent = 'R$ ' + total.toLocaleString('pt-BR');
+      if (animate) {
+        el.classList.remove('price-flash');
+        void el.offsetWidth;
+        el.classList.add('price-flash');
+      }
+    }
+
+    document.getElementById('lpShows').addEventListener('input', () => updateLpCalc(true));
+    document.getElementById('lpMovies').addEventListener('input', () => updateLpCalc(true));
+    updateLpCalc(false);
+
+    function updateOfferPrice() {
+      triggerBrandFlash();
+      const bump = document.getElementById('orderBumpCheck').checked;
+      const total = LP_CONFIG.basePrice + (bump ? LP_CONFIG.bumpPrice : 0);
+      const formatted = 'R$ ' + total.toFixed(2).replace('.', ',');
+      const priceEl = document.getElementById('finalPrice');
+      priceEl.textContent = formatted;
+      priceEl.classList.remove('price-flash');
+      void priceEl.offsetWidth;
+      priceEl.classList.add('price-flash');
+      document.getElementById('modalTotal').textContent = formatted;
+      document.getElementById('stickyPrice').textContent = formatted;
+    }
+    document.getElementById('orderBumpCheck').addEventListener('change', updateOfferPrice);
+
+    const cModal = document.getElementById('checkoutModal');
+    document.getElementById('btnCheckout').addEventListener('click', () => {
+      triggerBrandFlash();
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: { y: 0.72 },
+          colors: ['#00D67F', '#B8FF3B', '#0B0F17']
+        });
+      }
+      if (LP_CONFIG.checkoutUrl.includes('SEU-CHECKOUT-AQUI')) {
+        cModal.classList.remove('hidden');
+        cModal.classList.add('flex');
+      } else {
+        window.open(LP_CONFIG.checkoutUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+    document.getElementById('closeCheckoutModal').addEventListener('click', () => {
+      cModal.classList.add('hidden');
+      cModal.classList.remove('flex');
+    });
+    document.getElementById('okCheckoutModal').addEventListener('click', () => {
+      cModal.classList.add('hidden');
+      cModal.classList.remove('flex');
+    });
+
+    const faqWrap = document.getElementById('lpFaq');
+    faqWrap.innerHTML = LP_FAQS.map((f, i) => `
+      <div class="py-4">
+        <button data-lpf="${i}" class="lp-faq-btn min-h-[44px] w-full flex items-center justify-between gap-3 text-left">
+          <span class="text-sm font-bold text-ink">${f.q}</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300"></i>
+        </button>
+        <div id="lp-faq-a-${i}" class="hidden pt-2 text-xs text-slate-600 leading-relaxed">${f.a}</div>
+      </div>
+    `).join('');
+
+    faqWrap.querySelectorAll('.lp-faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ans = document.getElementById('lp-faq-a-' + btn.dataset.lpf);
+        const icon = btn.querySelector('svg');
+        const opening = ans.classList.contains('hidden');
+        ans.classList.toggle('hidden');
+        if (icon) icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    });
+
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

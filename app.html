@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MeiaFácil — Assistente da Carteirinha de Estudante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif']
+          },
+          colors: {
+            ink: '#0B0F17',
+            emeraldBrand: '#00D67F',
+            limeFlash: '#B8FF3B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --snappy: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F6F8FA;
+      color: #0B0F17;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] { accent-color: #059669; }
+    canvas#photoCanvas { touch-action: none; cursor: grab; }
+    canvas#photoCanvas:active { cursor: grabbing; }
+
+    /* Spring interactive physics */
+    .spring-btn {
+      transition: transform 0.38s var(--spring), background-color 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+    }
+    .spring-btn:active {
+      transform: scale(0.94);
+    }
+    .spring-card {
+      transition: transform 0.42s var(--spring), box-shadow 0.3s ease, border-color 0.2s ease;
+    }
+    .spring-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Layer 3: Ambient Motion (Sunburst + Marquee + Floating Dots) */
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .ambient-sunburst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 560px;
+      height: 560px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(0, 214, 127, 0.14) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      border-radius: 50%;
+      animation: spinSlow 46s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1deg); }
+    }
+    .hero-card-float {
+      animation: floatCard 4.6s ease-in-out infinite;
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    .holo-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: sheenSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulseSticker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.06) rotate(1.5deg); }
+    }
+    .sticker-pulse {
+      animation: pulseSticker 3.2s var(--spring) infinite;
+    }
+
+    /* Varied Transitions: Whip-Pan, Iris Reveal, Flash Pop, Sheet Spring */
+    @keyframes whipPanIn {
+      0% { opacity: 0; transform: translateX(34px) skewX(-2deg); filter: blur(3px); }
+      100% { opacity: 1; transform: translateX(0) skewX(0deg); filter: blur(0); }
+    }
+    .anim-whip-pan {
+      animation: whipPanIn 0.42s var(--spring) both;
+    }
+    @keyframes irisRevealIn {
+      0% { opacity: 0; clip-path: circle(8% at 50% 30%); transform: scale(0.96); }
+      100% { opacity: 1; clip-path: circle(150% at 50% 30%); transform: scale(1); }
+    }
+    .anim-iris {
+      animation: irisRevealIn 0.52s var(--snappy) both;
+    }
+    @keyframes maskUp {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .kinetic-line {
+      animation: maskUp 0.48s var(--spring) both;
+    }
+    @keyframes sheetSpringUp {
+      0% { opacity: 0; transform: translateY(48px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-spring {
+      animation: sheetSpringUp 0.44s var(--spring) both;
+    }
+    @keyframes popNumber {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); color: #B8FF3B; }
+      100% { transform: scale(1); }
+    }
+    .pop-flash {
+      animation: popNumber 0.36s var(--spring);
+    }
+
+    /* Brand Flash Overlay */
+    #brandFlashOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(184, 255, 59, 0.32), rgba(0, 214, 127, 0.22));
+      pointer-events: none;
+      opacity: 0;
+      z-index: 60;
+      transition: opacity 0.22s ease-out;
+    }
+    #brandFlashOverlay.active {
+      opacity: 1;
+      transition: opacity 0.06s ease-in;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 md:pb-12">
+
+  <!-- Brand Flash Overlay -->
+  <div id="brandFlashOverlay" aria-hidden="true"></div>
+
+  <!-- Layer 3 Ambient Kinetic Marquee Top Strip -->
+  <div class="bg-ink text-limeFlash overflow-hidden py-1.5 border-b border-emerald-500/20">
+    <div class="marquee-track text-[11px] font-display font-bold tracking-wider uppercase whitespace-nowrap">
+      <span class="mx-4">MEIA-ENTRADA LEGALIZADA (LEI 12.933/2013)</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">CURSOS GRATUITOS 40H+ IFRS</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">ESTÚDIO FOTO 3X4 NO CELULAR</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">DIGITAL NO MESMO DIA</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">MEIA-ENTRADA LEGALIZADA (LEI 12.933/2013)</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">CURSOS GRATUITOS 40H+ IFRS</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">ESTÚDIO FOTO 3X4 NO CELULAR</span>
+      <span class="text-emeraldBrand">•</span>
+      <span class="mx-4">DIGITAL NO MESMO DIA</span>
+      <span class="text-emeraldBrand">•</span>
+    </div>
+  </div>
+
+  <!-- Sticky Brand-First Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Flat Brand SVG Logo -->
+        <div class="w-10 h-10 rounded-xl bg-ink flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="3" fill="#00D67F"/>
+            <path d="M2 10.5C3.4 10.5 4.5 11.4 4.5 12.5C4.5 13.6 3.4 14.5 2 14.5V10.5Z" fill="#0B0F17"/>
+            <path d="M22 10.5C20.6 10.5 19.5 11.4 19.5 12.5C19.5 13.6 20.6 14.5 22 14.5V10.5Z" fill="#0B0F17"/>
+            <rect x="7" y="9" width="5" height="6" rx="1" fill="#0B0F17"/>
+            <rect x="13.5" y="9.5" width="4.5" height="1.8" rx="0.9" fill="#0B0F17"/>
+            <rect x="13.5" y="12.7" width="3.2" height="1.8" rx="0.9" fill="#0B0F17"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-lg font-extrabold tracking-tight text-ink leading-none truncate">
+            Meia<span class="text-emerald-600">Fácil</span>
+          </h1>
+          <p class="text-[11px] font-medium text-slate-500 truncate mt-0.5">Assistente Oficial de Emissão</p>
+        </div>
+      </div>
+
+      <!-- Gamified Live Progress Pill -->
+      <div class="flex items-center gap-2.5 bg-slate-100 border border-slate-200/80 rounded-full pl-3 pr-2 py-1.5 shrink-0">
+        <div class="text-right leading-none">
+          <div id="headerProgressText" class="font-display text-xs font-extrabold text-ink">0%</div>
+          <div class="text-[10px] font-semibold text-slate-500">progresso</div>
+        </div>
+        <div class="w-12 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="headerProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%; transition-timing-function: cubic-bezier(0.34,1.56,0.64,1);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-3xl mx-auto px-4 flex gap-1">
+        <button data-tab="cursos" class="tab-btn spring-btn min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-colors">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i> 1. Cursos 40h+
+        </button>
+        <button data-tab="foto" class="tab-btn spring-btn min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-colors">
+          <i data-lucide="camera" class="w-4 h-4"></i> 2. Foto 3x4
+        </button>
+        <button data-tab="emissao" class="tab-btn spring-btn min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-colors">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> 3. Emissão Oficial
+        </button>
+        <button data-tab="beneficios" class="tab-btn spring-btn min-h-[44px] flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-colors">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> 4. Benefícios
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- TAB 1: CURSOS 40H+ (HOOK EM 1.5s + 3 CAMADAS ATIVAS) -->
+    <section id="tab-cursos" class="tab-panel space-y-4">
+      <!-- 3-Layer Motion Hero Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-ink text-white p-5 sm:p-6 shadow-xl border border-emerald-500/20">
+        <!-- Layer 3: Ambient Sunburst -->
+        <div class="ambient-sunburst" aria-hidden="true"></div>
+
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+          <div class="sm:col-span-7 space-y-2.5">
+            <div class="inline-flex items-center gap-1.5 bg-limeFlash text-ink px-3 py-1 rounded-full text-[11px] font-display font-extrabold uppercase tracking-wide sticker-pulse">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> Etapa 1 de 4 · 100% Gratuito
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-[1.08] tracking-tight kinetic-line">
+              Escolha seu curso <span class="text-emeraldBrand">40h+ no IFRS</span>
+            </h2>
+            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+              Válido para <strong>qualquer estado do Brasil</strong>. Faça a inscrição grátis e baixe o Comprovante de Inscrição em PDF na hora.
+            </p>
+          </div>
+
+          <!-- Layer 1: Floating Hero Student Card Preview -->
+          <div class="sm:col-span-5 flex justify-center">
+            <div class="hero-card-float holo-sheen relative overflow-hidden w-full max-w-[240px] rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-800 p-4 border border-white/25 shadow-2xl">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-display text-[11px] font-extrabold tracking-widest uppercase bg-ink/80 text-limeFlash px-2 py-0.5 rounded">CIE · DNE 2026</span>
+                <span class="text-[10px] font-bold text-white/90">50% OFF</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-14 rounded-lg bg-white/20 border border-white/40 flex items-center justify-center shrink-0">
+                  <i data-lucide="user" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs font-extrabold text-white truncate">SEU NOME AQUI</div>
+                  <div class="text-[10px] text-emerald-100 truncate">IFRS · Curso 40h+</div>
+                  <div class="inline-flex items-center gap-1 text-[9px] font-bold bg-white/15 px-1.5 py-0.5 rounded text-white">
+                    <span class="w-1.5 h-1.5 rounded-full bg-limeFlash"></span> Válida em todo Brasil
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anti-Rejection Alert -->
+      <div class="bg-amber-50 border border-amber-300/80 rounded-2xl p-3.5 flex gap-3 items-start">
+        <div class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-800 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs text-amber-950 leading-relaxed">
+          <strong>Regra Anti-Recusa:</strong> escolha apenas cursos com <strong>40 horas ou mais</strong> e <strong>evite a área de Informática</strong> (cursos livres de Informática costumam ser recusados). Todos os cursos abaixo já estão filtrados.
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="courseSearch" type="text" placeholder="Buscar curso ou área (ex: Administração, Saúde)..."
+            class="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+        </div>
+        <div id="categoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Course List -->
+      <div id="courseList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- How to get PDF -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <h3 class="font-display text-base font-extrabold text-ink flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-emerald-600"></i>
+          Como baixar o Comprovante de Inscrição em 2 minutos
+        </h3>
+        <ol class="space-y-2.5 text-sm text-slate-600">
+          <li class="flex gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-ink text-limeFlash font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Crie sua conta gratuita no Moodle IFRS usando seu nome completo igual ao RG/CNH e confirme o e-mail.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-ink text-limeFlash font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Abra o curso escolhido acima e toque no botão verde <strong>"Quero me inscrever!"</strong>.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-ink text-limeFlash font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Dentro do curso, clique em <strong>"Comprovante de Inscrição"</strong> (ícone de selo/medalha) e salve o arquivo em PDF no celular.</span>
+          </li>
+        </ol>
+        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+          <button id="btnMarkCourseDone" class="spring-btn min-h-[46px] flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Já baixei meu comprovante PDF
+          </button>
+          <button data-goto="foto" class="goto-btn spring-btn min-h-[46px] bg-ink hover:bg-slate-800 text-limeFlash font-bold text-sm py-3 px-5 rounded-xl transition flex items-center justify-center gap-1.5">
+            Ir para Foto 3x4 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ESTÚDIO DE FOTO 3X4 (IRIS REVEAL) -->
+    <section id="tab-foto" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-display font-extrabold uppercase tracking-wide text-ink bg-limeFlash px-2.5 py-1 rounded-full mb-1.5">
+              Etapa 2 de 4 · Padrão 600×800px
+            </span>
+            <h2 class="font-display text-xl font-extrabold text-ink">Estúdio de Foto 3x4</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Enquadre sua selfie no molde oficial — pronto em segundos.</p>
+          </div>
+          <button id="btnLoadSamplePhoto" class="spring-btn min-h-[44px] text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-3.5 py-2 rounded-xl transition">
+            Testar com exemplo
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <!-- Canvas Preview -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="relative rounded-2xl overflow-hidden border-2 border-ink/15 bg-slate-100 shadow-inner">
+              <canvas id="photoCanvas" width="300" height="400" class="block w-[240px] h-[320px] sm:w-[270px] sm:h-[360px]"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center">Arraste a foto com o dedo para centralizar o rosto no guia verde.</p>
+          </div>
+
+          <!-- Controls -->
+          <div class="space-y-4">
+            <label class="block w-full cursor-pointer">
+              <div class="spring-btn min-h-[48px] w-full py-3 px-4 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 hover:bg-emerald-50 text-emerald-900 text-sm font-bold text-center transition flex items-center justify-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i> Escolher Selfie da Galeria
+              </div>
+              <input id="photoUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <div class="space-y-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                  <span>Zoom</span>
+                  <span id="zoomVal" class="font-display text-emerald-700">100%</span>
+                </div>
+                <input id="zoomSlider" type="range" min="50" max="260" value="100" class="w-full h-2" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                  <span>Brilho / Iluminação</span>
+                  <span id="brightVal" class="font-display text-emerald-700">100%</span>
+                </div>
+                <input id="brightSlider" type="range" min="70" max="140" value="100" class="w-full h-2" />
+              </div>
+
+              <label class="flex items-center justify-between pt-1 min-h-[36px] cursor-pointer">
+                <span class="text-xs font-bold text-slate-700">Mostrar guia de rosto e ombros</span>
+                <input id="guideToggle" type="checkbox" checked class="w-5 h-5 rounded accent-emerald-600" />
+              </label>
+            </div>
+
+            <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+              <div class="font-bold text-ink">Checklist rápido da foto:</div>
+              <div>• Fundo claro ou neutro (parede lisa)</div>
+              <div>• Sem óculos escuros, boné ou filtros</div>
+              <div>• Rosto centralizado, de frente e bem iluminado</div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <button id="btnDownloadPhoto" class="spring-btn min-h-[48px] w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Baixar Foto 3x4 Pronta (.JPG)
+              </button>
+              <button data-goto="emissao" class="goto-btn spring-btn min-h-[46px] w-full bg-ink hover:bg-slate-800 text-limeFlash font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+                Avançar para Emissão Oficial <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EMISSÃO OFICIAL & GUIA ANTI-RECUSA -->
+    <section id="tab-emissao" class="tab-panel hidden space-y-4">
+      <!-- Checklist -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-display font-extrabold uppercase tracking-wide text-ink bg-limeFlash px-2.5 py-0.5 rounded-full">Etapa 3 de 4</span>
+            <h2 class="font-display text-xl font-extrabold text-ink mt-1">Checklist Anti-Recusa</h2>
+          </div>
+          <span id="checklistCount" class="font-display text-xs font-extrabold bg-slate-100 text-ink px-3 py-1 rounded-full">0/5 prontos</span>
+        </div>
+        <div id="checklistContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Copy-Paste Form Fields -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="font-display text-base font-extrabold text-ink flex items-center gap-2">
+          <i data-lucide="clipboard-copy" class="w-4 h-4 text-emerald-600"></i>
+          Campos prontos para copiar no formulário
+        </h3>
+        <p class="text-xs text-slate-500">Toque em "Copiar" para preencher exatamente como aprovado sem risco de recusa.</p>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Instituição de Ensino</div>
+              <div class="text-sm font-extrabold text-ink break-words">Instituto Federal do Rio Grande do Sul (IFRS)</div>
+            </div>
+            <button data-copy="Instituto Federal do Rio Grande do Sul (IFRS)" class="copy-btn spring-btn min-h-[44px] w-full sm:w-auto shrink-0 bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 text-xs font-bold px-4 py-2 rounded-xl transition">
+              Copiar
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Nível / Modalidade (Opção 1)</div>
+              <div class="text-sm font-extrabold text-ink break-words">Educação Profissionalizante</div>
+            </div>
+            <button data-copy="Educação Profissionalizante" class="copy-btn spring-btn min-h-[44px] w-full sm:w-auto shrink-0 bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 text-xs font-bold px-4 py-2 rounded-xl transition">
+              Copiar
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Nível / Modalidade (Opção 2)</div>
+              <div class="text-sm font-extrabold text-ink break-words">Técnico</div>
+            </div>
+            <button data-copy="Técnico" class="copy-btn spring-btn min-h-[44px] w-full sm:w-auto shrink-0 bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 text-xs font-bold px-4 py-2 rounded-xl transition">
+              Copiar
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Seu curso selecionado</div>
+              <div id="selectedCourseField" class="text-sm font-extrabold text-ink break-words">Administração Estratégica</div>
+            </div>
+            <button id="copySelectedCourseBtn" data-copy="Administração Estratégica" class="copy-btn spring-btn min-h-[44px] w-full sm:w-auto shrink-0 bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 text-xs font-bold px-4 py-2 rounded-xl transition">
+              Copiar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Official Issuer CTA with Ambient Sunburst -->
+      <div class="relative overflow-hidden bg-ink text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-emerald-500/25 space-y-3.5">
+        <div class="ambient-sunburst" aria-hidden="true"></div>
+        <div class="relative z-10 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-display font-extrabold uppercase tracking-wider text-emeraldBrand">Emissão Oficial (CIE / DNE)</span>
+            <span class="text-[11px] font-display font-extrabold bg-limeFlash text-ink px-2.5 py-0.5 rounded-full">Digital no mesmo dia</span>
+          </div>
+          <h3 class="font-display text-xl font-extrabold leading-snug">Tudo pronto? Solicite sua Carteirinha Oficial</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            A emissão da CIE/DNE é feita diretamente pela entidade estudantil autorizada (taxa paga à emissora, referência ~R$ 65,90 para Física + Digital). Recomendamos o combo <strong>Física + Digital</strong> para eventos sem sinal de internet.
+          </p>
+          <button id="btnGoAffiliate" class="spring-btn min-h-[52px] w-full bg-emeraldBrand hover:bg-limeFlash text-ink font-display font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-2xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+            <span>Solicitar Carteirinha na Entidade Oficial</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">
+            Após o pagamento, preencha o formulário enviado por e-mail com o PDF do IFRS, seu RG/CNH e a Foto 3x4.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <h3 class="font-display text-base font-extrabold text-ink">Dúvidas Frequentes (Respondidas de Verdade)</h3>
+        <div id="faqList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BENEFÍCIOS & CALCULADORA -->
+    <section id="tab-beneficios" class="tab-panel hidden space-y-4">
+      <div class="relative overflow-hidden bg-ink text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-emerald-500/20 space-y-4">
+        <div class="ambient-sunburst" aria-hidden="true"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-display font-extrabold text-limeFlash uppercase tracking-wider">Etapa 4 de 4 · Simulador Real</span>
+              <h2 class="font-display text-xl font-extrabold mt-0.5">Quanto você economiza no ano?</h2>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-left sm:text-right shrink-0">
+              <div class="text-[11px] text-slate-300">Economia estimada/ano</div>
+              <div id="totalSavingsDisplay" class="font-display text-3xl font-extrabold text-limeFlash">R$ 0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white/10 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span>Shows / Festivais no ano</span>
+                <span id="showsVal" class="font-display text-limeFlash">2 eventos</span>
+              </div>
+              <input id="showsSlider" type="range" min="0" max="10" value="2" class="w-full" />
+              <div class="flex items-center justify-between text-[11px] text-slate-300">
+                <span>Ingresso inteiro médio:</span>
+                <select id="showPriceSelect" class="min-h-[34px] bg-slate-800 text-white rounded-lg px-2 py-1 text-xs font-semibold border border-slate-600">
+                  <option value="200">R$ 200</option>
+                  <option value="400" selected>R$ 400</option>
+                  <option value="600">R$ 600</option>
+                  <option value="800">R$ 800</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-white/10 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span>Cinemas / Teatros por mês</span>
+                <span id="moviesVal" class="font-display text-limeFlash">2 idas/mês</span>
+              </div>
+              <input id="moviesSlider" type="range" min="0" max="8" value="2" class="w-full" />
+              <div class="flex items-center justify-between text-[11px] text-slate-300">
+                <span>Ingresso inteiro médio:</span>
+                <select id="moviePriceSelect" class="min-h-[34px] bg-slate-800 text-white rounded-lg px-2 py-1 text-xs font-semibold border border-slate-600">
+                  <option value="36">R$ 36</option>
+                  <option value="44" selected>R$ 44</option>
+                  <option value="56">R$ 56</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-slate-300">Extras (para quem também tem matrícula em Ensino Superior / SheerID):</div>
+            <div class="flex flex-wrap gap-2">
+              <label class="spring-btn min-h-[44px] inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                <input id="toggleSpotify" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+                <span>Spotify Univ. (-R$ 132/ano)</span>
+              </label>
+              <label class="spring-btn min-h-[44px] inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                <input id="toggleYoutube" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+                <span>YouTube Estud. (-R$ 120/ano)</span>
+              </label>
+              <label class="spring-btn min-h-[44px] inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                <input id="toggleDeezer" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+                <span>Deezer Student (-R$ 168/ano)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="paybackBadge" class="bg-emeraldBrand/20 border border-emeraldBrand/40 rounded-2xl p-3.5 text-xs font-semibold text-emerald-100">
+            Sua carteirinha se paga já no primeiro evento.
+          </div>
+        </div>
+      </div>
+
+      <!-- Benefit Activation Cards -->
+      <div class="space-y-3">
+        <h3 class="font-display text-base font-extrabold text-ink">Mapa de Benefícios & Como Usar</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="spring-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm text-ink">Cinemas, Shows & Jogos</span>
+              <span class="text-[11px] font-display font-extrabold bg-limeFlash text-ink px-2.5 py-0.5 rounded-full shrink-0">50% OFF</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Garantido pela Lei 12.933/2013 em todo o Brasil. Apresente o app oficial (não print) ou a carteirinha física na portaria junto ao RG/CNH.
+            </p>
+          </div>
+
+          <div class="spring-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm text-ink">Spotify Premium Universitário</span>
+              <span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full shrink-0">R$ 12,90/mês</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Economia de R$ 11/mês sobre o Individual (R$ 23,90). Verificação via SheerID — <strong>exige matrícula ativa em ensino superior credenciado</strong>.
+            </p>
+          </div>
+
+          <div class="spring-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm text-ink">YouTube Premium Estudante</span>
+              <span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full shrink-0">R$ 16,90/mês</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Inclui YouTube sem anúncios + YouTube Music (economia de R$ 10/mês sobre R$ 26,90). Verificação anual via SheerID para ensino superior.
+            </p>
+          </div>
+
+          <div class="spring-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm text-ink">Atenção: Transporte Público</span>
+              <span class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full shrink-0">Não incluído</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              A CIE/DNE nacional é voltada para cultura, lazer e esporte. Passe escolar de ônibus/metrô segue regras próprias da prefeitura da sua cidade.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thumb-Zone Mobile Bottom Navigation (44px+ targets) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(11,15,23,0.06)]">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
+      <button data-tab="cursos" class="tab-btn-mobile spring-btn min-h-[50px] flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+        <i data-lucide="graduation-cap" class="w-5 h-5 mb-0.5"></i> Cursos
+      </button>
+      <button data-tab="foto" class="tab-btn-mobile spring-btn min-h-[50px] flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+        <i data-lucide="camera" class="w-5 h-5 mb-0.5"></i> Foto 3x4
+      </button>
+      <button data-tab="emissao" class="tab-btn-mobile spring-btn min-h-[50px] flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+        <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i> Emissão
+      </button>
+      <button data-tab="beneficios" class="tab-btn-mobile spring-btn min-h-[50px] flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold transition">
+        <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i> Benefícios
+      </button>
+    </div>
+  </nav>
+
+  <!-- Spring Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink text-limeFlash border border-emerald-500/30 text-xs font-display font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300" style="transition-timing-function: cubic-bezier(0.34,1.56,0.64,1);">
+    Copiado!
+  </div>
+
+  <!-- Spring Bottom Sheet / Modal (when affiliate URL is not yet replaced) -->
+  <div id="affiliateModal" class="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-spring bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-extrabold text-ink">Configure seu Link de Afiliado</h3>
+        <button id="closeAffiliateModal" class="spring-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-ink rounded-full">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Este botão está pronto para direcionar o comprador direto para o seu link de afiliado da entidade emissora (ex: FESN via Monetizze). Antes de publicar, abra o arquivo HTML e substitua <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-emerald-700">APP_CONFIG.affiliateUrl</code> pelo seu link real.
+      </p>
+      <button id="confirmAffiliateModal" class="spring-btn min-h-[48px] w-full bg-ink hover:bg-slate-800 text-limeFlash font-display font-extrabold text-sm py-3 rounded-2xl transition">
+        Entendi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO PRODUTOR — TROQUE PELO SEU LINK DE AFILIADO ANTES DE SUBIR
+    // =========================================================================
+    const APP_CONFIG = {
+      affiliateUrl: 'https://SEU-LINK-DE-AFILIADO-AQUI.com.br',
+      brandName: 'MeiaFácil'
+    };
+
+    const COURSES = [
+      {
+        id: 'adm-estrategica',
+        title: 'Administração Estratégica',
+        category: 'Gestão e Negócios',
+        hours: '40h',
+        desc: 'Planejamento estratégico, análise ambiental e metas organizacionais. Turma aberta online.',
+        url: 'https://moodle.ifrs.edu.br/course/index.php'
+      },
+      {
+        id: 'adm-financeira',
+        title: 'Administração Financeira',
+        category: 'Gestão e Negócios',
+        hours: '40h',
+        desc: 'Finanças, orçamentos, custos, fluxo de caixa e plano de negócios.',
+        url: 'https://moodle.ifrs.edu.br/course/info.php?id=10389'
+      },
+      {
+        id: 'gestao-pessoas-140',
+        title: 'Gestão de Pessoas e Relações de Trabalho',
+        category: 'Gestão e Negócios',
+        hours: '140h',
+        desc: 'Curso extenso de 140h em gestão de equipes e relações organizacionais.',
+        url: 'https://moodle.ifrs.edu.br/course/info.php?id=10303'
+      },
+      {
+        id: 'gestao-pessoas-40',
+        title: 'Gestão de Pessoas: Conceitos e Processos',
+        category: 'Gestão e Negócios',
+        hours: '40h',
+        desc: 'Fundamentos de recrutamento, desenvolvimento e liderança.',
+        url: 'https://moodle.ifrs.edu.br/course/index.php'
+      },
+      {
+        id: 'primeiros-socorros',
+        title: 'Primeiros Socorros para Profissionais de Saúde',
+        category: 'Ambiente e Saúde',
+        hours: '40h',
+        desc: 'Noções práticas de atendimento inicial e procedimentos de emergência.',
+        url: 'https://moodle.ifrs.edu.br/course/info.php?id=10625'
+      },
+      {
+        id: 'maquiagem-produtos',
+        title: 'Maquiagem: Produtos',
+        category: 'Ambiente e Saúde',
+        hours: '40h',
+        desc: 'Tipos de pele, cosméticos e aplicação profissional.',
+        url: 'https://moodle.ifrs.edu.br/course/info.php?id=10547'
+      },
+      {
+        id: 'educacao-cat',
+        title: 'Cursos da Área de Educação (40h a 60h)',
+        category: 'Educação',
+        hours: '40h–60h',
+        desc: 'Catálogo aberto do IFRS em Educação; escolha qualquer opção de 40h ou mais.',
+        url: 'https://moodle.ifrs.edu.br/course/index.php?categoryid=80'
+      },
+      {
+        id: 'humanas-cat',
+        title: 'Cursos de Ciências Humanas (40h a 60h)',
+        category: 'Ciências Humanas',
+        hours: '40h–60h',
+        desc: 'Cursos abertos de história, sociedade e humanidades com 40h+.',
+        url: 'https://moodle.ifrs.edu.br/course/index.php?categoryid=204'
+      },
+      {
+        id: 'idiomas-cat',
+        title: 'Idiomas, Línguas e Literatura (Inglês 1 e outros)',
+        category: 'Idiomas',
+        hours: '40h+',
+        desc: 'Cursos de línguas abertos pelo IFRS — verifique se a carga horária é de 40h ou mais.',
+        url: 'https://moodle.ifrs.edu.br/course/index.php?categoryid=81'
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { key: 'courseEnrolled', label: 'Inscrição feita em curso gratuito de 40h+ (fora de Informática)' },
+      { key: 'pdfSaved', label: 'Comprovante de Inscrição do IFRS baixado em PDF' },
+      { key: 'photoReady', label: 'Foto 3x4 pronta e recortada no Estúdio' },
+      { key: 'idDocReady', label: 'Foto legível do RG ou CNH separada no celular' },
+      { key: 'formSent', label: 'Pedido enviado no formulário da entidade emissora' }
+    ];
+
+    const FAQ_ITEMS = [
+      { q: 'Funciona para qualquer estado do Brasil?', a: 'Sim. Mesmo sendo do Instituto Federal do Rio Grande do Sul (IFRS), os cursos são 100% online e abertos para residentes de todo o Brasil, e a CIE/DNE tem validade nacional.' },
+      { q: 'Serve para quem já se formou na faculdade ou escola?', a: 'Sim. Qualquer pessoa pode se matricular em um curso online gratuito de 40h+ e solicitar o documento como estudante regularmente matriculado naquele curso.' },
+      { q: 'Preciso concluir o curso para a carteirinha funcionar?', a: 'A comprovação exigida no pedido é o Comprovante de Inscrição/Matrícula ativa. Ainda assim, você pode aproveitar o conteúdo gratuito do curso normalmente.' },
+      { q: 'Funciona para transporte público (ônibus/metrô)?', a: 'Não. A CIE/DNE garante meia-entrada em eventos culturais, shows, cinemas, teatros e esportes (Lei 12.933/2013). Transporte estudantil depende de cadastro municipal.' },
+      { q: 'Devo pegar só Digital ou Física + Digital?', a: 'Se você vai a shows e festivais grandes, prefira Física + Digital. Estabelecimentos não são obrigados a aceitar print de tela, e em eventos lotados o sinal de internet costuma falhar.' },
+      { q: 'Quanto tempo demora para aprovar?', a: 'A versão digital costuma ser liberada no mesmo dia (em média até 2 horas úteis após envio dos documentos em horário comercial). A física chega pelos Correios em 10 a 30 dias.' },
+      { q: 'Onde valido o QR Code da carteirinha?', a: 'Sempre no portal validador da própria entidade que emitiu o documento. Tentar validar um QR Code no site de outra entidade dará erro.' }
+    ];
+
+    const defaultState = {
+      activeTab: 'cursos',
+      selectedCategory: 'Todos',
+      searchQuery: '',
+      selectedCourseName: 'Administração Estratégica',
+      checklist: {
+        courseEnrolled: false,
+        pdfSaved: false,
+        photoReady: false,
+        idDocReady: false,
+        formSent: false
+      }
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = localStorage.getItem('meiafacil_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...defaultState,
+          ...parsed,
+          checklist: { ...defaultState.checklist, ...(parsed.checklist || {}) }
+        };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem('meiafacil_state_v1', JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Motion helpers: Brand Flash + Celebration Confetti + Toast
+    function triggerBrandFlash() {
+      const el = document.getElementById('brandFlashOverlay');
+      el.classList.add('active');
+      setTimeout(() => el.classList.remove('active'), 160);
+    }
+
+    function fireCelebration() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 55,
+          spread: 68,
+          origin: { y: 0.7 },
+          colors: ['#00D67F', '#B8FF3B', '#0B0F17', '#FFFFFF']
+        });
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.transform = 'translate(-50%, 0) scale(1)';
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.transform = 'translate(-50%, -8px) scale(0.95)';
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      triggerBrandFlash();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copiado: ' + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copiado: ' + text); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Tabs with Varied Transitions (Iris for Photo Studio, Whip-Pan for others)
+    let lastTransition = '';
+    function setTab(tabId, animate = true) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('anim-whip-pan', 'anim-iris');
+      });
+
+      const activePanel = document.getElementById('tab-' + tabId);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        if (animate) {
+          const useIris = (tabId === 'foto' && lastTransition !== 'iris');
+          activePanel.classList.add(useIris ? 'anim-iris' : 'anim-whip-pan');
+          lastTransition = useIris ? 'iris' : 'whip';
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('border-emerald-500', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('bg-limeFlash', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Progress with pop flash & 100% celebration
+    let prevPct = -1;
+    function updateProgress() {
+      const values = Object.values(state.checklist);
+      const done = values.filter(Boolean).length;
+      const total = values.length;
+      const pct = Math.round((done / total) * 100);
+      const textEl = document.getElementById('headerProgressText');
+      textEl.textContent = pct + '%';
+      document.getElementById('headerProgressBar').style.width = pct + '%';
+      document.getElementById('checklistCount').textContent = done + '/' + total + ' prontos';
+
+      if (prevPct >= 0 && pct > prevPct) {
+        textEl.classList.remove('pop-flash');
+        void textEl.offsetWidth;
+        textEl.classList.add('pop-flash');
+        if (pct === 100) {
+          fireCelebration();
+          showToast('100% pronto! Agora é só emitir.');
+        }
+      }
+      prevPct = pct;
+    }
+
+    function renderCategories() {
+      const cats = ['Todos', ...new Set(COURSES.map(c => c.category))];
+      const container = document.getElementById('categoryChips');
+      container.innerHTML = cats.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `<button data-cat="${cat}" class="cat-chip spring-btn min-h-[38px] shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          active ? 'bg-ink text-limeFlash shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${cat}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderCourses();
+        });
+      });
+    }
+
+    function renderCourses() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = COURSES.filter(c => {
+        const matchCat = state.selectedCategory === 'Todos' || c.category === state.selectedCategory;
+        const matchQ = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const list = document.getElementById('courseList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Nenhum curso encontrado para "${state.searchQuery}".</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const isSelected = state.selectedCourseName === c.title;
+        return `
+          <article class="spring-card bg-white rounded-2xl border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">${c.category}</span>
+                <span class="font-display text-[11px] font-extrabold text-ink bg-limeFlash/70 px-2.5 py-0.5 rounded-full">${c.hours}</span>
+              </div>
+              <h3 class="font-display text-sm font-extrabold text-ink leading-snug">${c.title}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">${c.desc}</p>
+            </div>
+            <div class="flex flex-col xs:flex-row sm:flex-row items-stretch gap-2 pt-1">
+              <a href="${c.url}" target="_blank" rel="noopener noreferrer"
+                class="spring-btn min-h-[44px] flex-1 bg-ink hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center transition">
+                Abrir no IFRS →
+              </a>
+              <button data-course-select="${c.title}"
+                class="select-course-btn spring-btn min-h-[44px] text-xs font-bold py-2.5 px-3.5 rounded-xl border transition ${
+                  isSelected ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }">
+                ${isSelected ? 'Escolhido ✓' : 'Selecionar'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.select-course-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          triggerBrandFlash();
+          state.selectedCourseName = btn.dataset.courseSelect;
+          state.checklist.courseEnrolled = true;
+          saveState();
+          document.getElementById('selectedCourseField').textContent = state.selectedCourseName;
+          document.getElementById('copySelectedCourseBtn').dataset.copy = state.selectedCourseName;
+          renderCourses();
+          renderChecklist();
+          updateProgress();
+          showToast('Curso salvo no seu guia!');
+        });
+      });
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = !!state.checklist[item.key];
+        return `
+          <label class="spring-btn min-h-[48px] flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+            checked ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100/70'
+          }">
+            <input type="checkbox" data-check="${item.key}" ${checked ? 'checked' : ''} class="w-5 h-5 rounded accent-emerald-600 shrink-0" />
+            <span class="text-sm leading-snug ${checked ? 'line-through text-slate-500' : 'text-ink font-semibold'}">${item.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input[data-check]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) triggerBrandFlash();
+          state.checklist[cb.dataset.check] = cb.checked;
+          saveState();
+          renderChecklist();
+          updateProgress();
+        });
+      });
+    }
+
+    function renderFAQ() {
+      const list = document.getElementById('faqList');
+      list.innerHTML = FAQ_ITEMS.map((item, idx) => `
+        <div class="py-3">
+          <button data-faq="${idx}" class="faq-toggle min-h-[44px] w-full flex items-center justify-between gap-3 text-left">
+            <span class="text-sm font-bold text-ink">${item.q}</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300"></i>
+          </button>
+          <div id="faq-ans-${idx}" class="hidden pt-2 text-xs text-slate-600 leading-relaxed">${item.a}</div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.faq-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.dataset.faq;
+          const ans = document.getElementById('faq-ans-' + idx);
+          const icon = btn.querySelector('svg');
+          const opening = ans.classList.contains('hidden');
+          ans.classList.toggle('hidden');
+          if (icon) icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+      });
+    }
+
+    // =========================================================================
+    // PHOTO STUDIO 3x4 (HTML5 Canvas)
+    // =========================================================================
+    const canvas = document.getElementById('photoCanvas');
+    const ctx = canvas.getContext('2d');
+    const photoState = {
+      img: null,
+      scale: 1,
+      brightness: 100,
+      offsetX: 0,
+      offsetY: 0,
+      showGuide: true,
+      dragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function drawPhotoCanvas(targetCtx = ctx, w = 300, h = 400, includeGuide = photoState.showGuide) {
+      targetCtx.save();
+      targetCtx.fillStyle = '#f8fafc';
+      targetCtx.fillRect(0, 0, w, h);
+
+      if (photoState.img) {
+        const ratio = w / 300;
+        const img = photoState.img;
+        const baseScale = Math.max(w / img.width, h / img.height);
+        const drawW = img.width * baseScale * photoState.scale;
+        const drawH = img.height * baseScale * photoState.scale;
+        const dx = (w - drawW) / 2 + photoState.offsetX * ratio;
+        const dy = (h - drawH) / 2 + photoState.offsetY * ratio;
+
+        targetCtx.filter = `brightness(${photoState.brightness}%)`;
+        targetCtx.drawImage(img, dx, dy, drawW, drawH);
+        targetCtx.filter = 'none';
+      } else {
+        targetCtx.fillStyle = '#e2e8f0';
+        targetCtx.fillRect(0, 0, w, h);
+        targetCtx.fillStyle = '#475569';
+        targetCtx.font = '700 14px Inter, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('Envie sua selfie acima', w / 2, h / 2 - 6);
+        targetCtx.font = '500 12px Inter, sans-serif';
+        targetCtx.fillText('ou toque em "Testar com exemplo"', w / 2, h / 2 + 16);
+      }
+
+      if (includeGuide) {
+        targetCtx.strokeStyle = 'rgba(0, 214, 127, 0.9)';
+        targetCtx.lineWidth = 2.2;
+        targetCtx.setLineDash([6, 4]);
+        targetCtx.beginPath();
+        targetCtx.ellipse(w / 2, h * 0.42, w * 0.25, h * 0.23, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.ellipse(w / 2, h * 0.98, w * 0.44, h * 0.28, 0, Math.PI, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+      }
+      targetCtx.restore();
+    }
+
+    function createSampleAvatarImage() {
+      const tmp = document.createElement('canvas');
+      tmp.width = 600;
+      tmp.height = 800;
+      const t = tmp.getContext('2d');
+      const grad = t.createLinearGradient(0, 0, 0, 800);
+      grad.addColorStop(0, '#f1f5f9');
+      grad.addColorStop(1, '#e2e8f0');
+      t.fillStyle = grad;
+      t.fillRect(0, 0, 600, 800);
+      t.fillStyle = '#0B0F17';
+      t.beginPath();
+      t.ellipse(300, 770, 230, 190, 0, Math.PI, Math.PI * 2);
+      t.fill();
+      t.fillStyle = '#e5b899';
+      t.fillRect(255, 470, 90, 120);
+      t.fillStyle = '#f0c8ab';
+      t.beginPath();
+      t.ellipse(300, 340, 125, 160, 0, 0, Math.PI * 2);
+      t.fill();
+      t.fillStyle = '#1f2937';
+      t.beginPath();
+      t.ellipse(300, 235, 130, 95, 0, Math.PI, Math.PI * 2);
+      t.fill();
+      t.fillStyle = '#0B0F17';
+      t.beginPath();
+      t.arc(255, 335, 10, 0, Math.PI * 2);
+      t.arc(345, 335, 10, 0, Math.PI * 2);
+      t.fill();
+      t.strokeStyle = '#9a3412';
+      t.lineWidth = 6;
+      t.lineCap = 'round';
+      t.beginPath();
+      t.arc(300, 385, 36, 0.2, Math.PI - 0.2);
+      t.stroke();
+
+      const img = new Image();
+      img.onload = () => {
+        photoState.img = img;
+        photoState.scale = 1;
+        photoState.offsetX = 0;
+        photoState.offsetY = 0;
+        photoState.brightness = 100;
+        document.getElementById('zoomSlider').value = 100;
+        document.getElementById('zoomVal').textContent = '100%';
+        document.getElementById('brightSlider').value = 100;
+        document.getElementById('brightVal').textContent = '100%';
+        drawPhotoCanvas();
+        triggerBrandFlash();
+        showToast('Avatar de exemplo carregado!');
+      };
+      img.src = tmp.toDataURL('image/png');
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!photoState.img) return;
+      photoState.dragging = true;
+      photoState.lastX = e.clientX;
+      photoState.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!photoState.dragging) return;
+      const dx = e.clientX - photoState.lastX;
+      const dy = e.clientY - photoState.lastY;
+      photoState.lastX = e.clientX;
+      photoState.lastY = e.clientY;
+      photoState.offsetX += dx;
+      photoState.offsetY += dy;
+      drawPhotoCanvas();
+    });
+    canvas.addEventListener('pointerup', () => { photoState.dragging = false; });
+    canvas.addEventListener('pointercancel', () => { photoState.dragging = false; });
+
+    document.getElementById('photoUpload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          photoState.img = img;
+          photoState.scale = 1;
+          photoState.offsetX = 0;
+          photoState.offsetY = 0;
+          document.getElementById('zoomSlider').value = 100;
+          document.getElementById('zoomVal').textContent = '100%';
+          drawPhotoCanvas();
+          triggerBrandFlash();
+          showToast('Foto carregada! Arraste para centralizar.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btnLoadSamplePhoto').addEventListener('click', createSampleAvatarImage);
+
+    document.getElementById('zoomSlider').addEventListener('input', (e) => {
+      photoState.scale = Number(e.target.value) / 100;
+      document.getElementById('zoomVal').textContent = e.target.value + '%';
+      drawPhotoCanvas();
+    });
+    document.getElementById('brightSlider').addEventListener('input', (e) => {
+      photoState.brightness = Number(e.target.value);
+      document.getElementById('brightVal').textContent = e.target.value + '%';
+      drawPhotoCanvas();
+    });
+    document.getElementById('guideToggle').addEventListener('change', (e) => {
+      photoState.showGuide = e.target.checked;
+      drawPhotoCanvas();
+    });
+
+    document.getElementById('btnDownloadPhoto').addEventListener('click', () => {
+      if (!photoState.img) {
+        showToast('Envie sua foto ou clique em "Testar com exemplo" primeiro.');
+        return;
+      }
+      const exp = document.createElement('canvas');
+      exp.width = 600;
+      exp.height = 800;
+      drawPhotoCanvas(exp.getContext('2d'), 600, 800, false);
+      const link = document.createElement('a');
+      link.download = 'foto-3x4-carteirinha.jpg';
+      link.href = exp.toDataURL('image/jpeg', 0.92);
+      link.click();
+
+      state.checklist.photoReady = true;
+      saveState();
+      renderChecklist();
+      updateProgress();
+      triggerBrandFlash();
+      fireCelebration();
+      showToast('Foto 3x4 baixada e etapa concluída!');
+    });
+
+    // =========================================================================
+    // SAVINGS CALCULATOR
+    // =========================================================================
+    function updateCalculator(pop = false) {
+      const shows = Number(document.getElementById('showsSlider').value);
+      const showPrice = Number(document.getElementById('showPriceSelect').value);
+      const moviesPerMonth = Number(document.getElementById('moviesSlider').value);
+      const moviePrice = Number(document.getElementById('moviePriceSelect').value);
+
+      const spotify = document.getElementById('toggleSpotify').checked ? 132 : 0;
+      const youtube = document.getElementById('toggleYoutube').checked ? 120 : 0;
+      const deezer = document.getElementById('toggleDeezer').checked ? 168 : 0;
+
+      document.getElementById('showsVal').textContent = shows + (shows === 1 ? ' evento' : ' eventos');
+      document.getElementById('moviesVal').textContent = moviesPerMonth + (moviesPerMonth === 1 ? ' ida/mês' : ' idas/mês');
+
+      const showSavings = shows * (showPrice * 0.5);
+      const movieSavings = moviesPerMonth * 12 * (moviePrice * 0.5);
+      const total = Math.round(showSavings + movieSavings + spotify + youtube + deezer);
+
+      const disp = document.getElementById('totalSavingsDisplay');
+      disp.textContent = 'R$ ' + total.toLocaleString('pt-BR');
+      if (pop) {
+        disp.classList.remove('pop-flash');
+        void disp.offsetWidth;
+        disp.classList.add('pop-flash');
+      }
+
+      const badge = document.getElementById('paybackBadge');
+      const totalCost = 91;
+      if (total <= 0) {
+        badge.textContent = 'Ajuste os controles acima para simular sua economia anual com meia-entrada.';
+      } else if (total >= totalCost) {
+        const ratio = (total / totalCost).toFixed(1).replace('.', ',');
+        badge.textContent = `Retorno estimado de ${ratio}x sobre o investimento total (app + taxa de emissão da carteirinha).`;
+      } else {
+        badge.textContent = `Economia estimada de R$ ${total.toLocaleString('pt-BR')}/ano com o perfil atual.`;
+      }
+    }
+
+    ['showsSlider', 'showPriceSelect', 'moviesSlider', 'moviePriceSelect', 'toggleSpotify', 'toggleYoutube', 'toggleDeezer'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => updateCalculator(true));
+      document.getElementById(id).addEventListener('change', () => updateCalculator(true));
+    });
+
+    // Global Listeners
+    document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab, true));
+    });
+    document.querySelectorAll('.goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.goto, true));
+    });
+
+    document.getElementById('courseSearch').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderCourses();
+    });
+
+    document.getElementById('btnMarkCourseDone').addEventListener('click', () => {
+      triggerBrandFlash();
+      state.checklist.courseEnrolled = true;
+      state.checklist.pdfSaved = true;
+      saveState();
+      renderChecklist();
+      updateProgress();
+      showToast('Etapa 1 concluída!');
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.copy));
+    });
+
+    const affModal = document.getElementById('affiliateModal');
+    document.getElementById('btnGoAffiliate').addEventListener('click', () => {
+      triggerBrandFlash();
+      if (APP_CONFIG.affiliateUrl.includes('SEU-LINK-DE-AFILIADO')) {
+        affModal.classList.remove('hidden');
+        affModal.classList.add('flex');
+      } else {
+        window.open(APP_CONFIG.affiliateUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+    document.getElementById('closeAffiliateModal').addEventListener('click', () => {
+      affModal.classList.add('hidden');
+      affModal.classList.remove('flex');
+    });
+    document.getElementById('confirmAffiliateModal').addEventListener('click', () => {
+      affModal.classList.add('hidden');
+      affModal.classList.remove('flex');
+    });
+
+    // Init
+    document.getElementById('selectedCourseField').textContent = state.selectedCourseName;
+    document.getElementById('copySelectedCourseBtn').dataset.copy = state.selectedCourseName;
+    renderCategories();
+    renderCourses();
+    renderChecklist();
+    renderFAQ();
+    updateProgress();
+    updateCalculator(false);
+    drawPhotoCanvas();
+    setTab(state.activeTab, false);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

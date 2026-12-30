@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeiaFácil — Central de Marketing & Criativos Meta Ads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif']
+          },
+          colors: {
+            ink: '#0B0F17',
+            emeraldBrand: '#00D67F',
+            limeFlash: '#B8FF3B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    html, body { font-family: 'Inter', system-ui, sans-serif; background: #F6F8FA; color: #0B0F17; overflow-x: hidden; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+    input[type="range"] { accent-color: #00D67F; }
+    .spring-btn { transition: transform 0.35s var(--spring), background-color 0.2s ease; }
+    .spring-btn:active { transform: scale(0.95); }
+    @keyframes whipIn {
+      0% { opacity: 0; transform: translateX(26px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .anim-whip { animation: whipIn 0.38s var(--spring) both; }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Header -->
+  <header class="bg-ink text-white sticky top-0 z-30 border-b border-emerald-500/20">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emeraldBrand text-ink flex items-center justify-center font-display font-extrabold">MF</div>
+        <div>
+          <h1 class="font-display text-base font-extrabold leading-tight">Central Meta Ads · MeiaFácil</h1>
+          <p class="text-[11px] text-slate-400">Copy Agressiva + Estrutura R$ 30–50/dia + Blindagem</p>
+        </div>
+      </div>
+      <div class="flex gap-1.5 bg-white/10 p-1 rounded-xl">
+        <button data-section="criativos" class="nav-btn spring-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-display font-bold transition">1. Criativos (3)</button>
+        <button data-section="campanha" class="nav-btn spring-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-display font-bold transition">2. Campanha & ROI</button>
+        <button data-section="blindagem" class="nav-btn spring-btn min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-display font-bold transition">3. Anti-Bloqueio</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- SECTION 1: 3 AGGRESSIVE CREATIVES -->
+    <section id="sec-criativos" class="sec-panel space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-extrabold text-ink">3 Criativos Agressivos Prontos para Gravar e Subir</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Toque nos botões abaixo para alternar entre os 3 ângulos e copiar texto + roteiro com 1 clique.</p>
+        </div>
+        <div id="adSelector" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <!-- Phone Mockup Preview (Reels/Feed) -->
+        <div class="md:col-span-5 flex justify-center">
+          <div class="w-full max-w-[300px] bg-ink text-white rounded-[32px] p-3.5 shadow-2xl border-4 border-slate-800 space-y-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
+              <span class="flex items-center gap-1.5 font-bold">
+                <span class="w-5 h-5 rounded-full bg-emeraldBrand text-ink inline-flex items-center justify-center text-[9px] font-black">MF</span>
+                meiafacil.oficial
+              </span>
+              <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded">Patrocinado</span>
+            </div>
+
+            <!-- Simulated Reels Visual Frame -->
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900 via-emerald-950 to-ink border border-white/10 aspect-[9/13] p-4 flex flex-col justify-between">
+              <div id="mockTag" class="self-start bg-limeFlash text-ink font-display text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">
+                GANCHO 0–3s
+              </div>
+              <div class="space-y-2.5 my-auto">
+                <div id="mockOverlay" class="font-display text-xl font-extrabold leading-tight text-white bg-ink/80 p-3 rounded-xl border-l-4 border-limeFlash">
+                  PARE DE RASGAR DINHEIRO PAGANDO INTEIRA
+                </div>
+                <p id="mockHookQuote" class="text-xs text-emerald-100 leading-relaxed bg-black/40 p-2.5 rounded-xl"></p>
+              </div>
+              <div class="bg-emeraldBrand text-ink font-display font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-between">
+                <span id="mockCta">Saiba mais</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </div>
+            </div>
+
+            <div class="px-1 space-y-1">
+              <div id="mockHeadline" class="font-display text-xs font-extrabold text-limeFlash"></div>
+              <p id="mockPrimaryShort" class="text-[11px] text-slate-300 line-clamp-2"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copy & Video Script Panel -->
+        <div class="md:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-display font-extrabold uppercase tracking-wider text-emerald-700">Texto Principal + Título (Meta Ads)</span>
+              <button id="btnCopyAdText" class="spring-btn min-h-[38px] bg-ink text-limeFlash text-xs font-bold px-3.5 py-1.5 rounded-xl">
+                Copiar Copy do Anúncio
+              </button>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Headline (Título abaixo do vídeo)</div>
+              <div id="adHeadlineBox" class="text-sm font-extrabold text-ink"></div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Texto Principal</div>
+              <pre id="adPrimaryBox" class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-display font-extrabold uppercase tracking-wider text-ink">Roteiro do Vídeo (35–45s · 9:16)</span>
+              <button id="btnCopyScript" class="spring-btn min-h-[38px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
+                Copiar Roteiro
+              </button>
+            </div>
+            <div id="adScriptBox" class="space-y-2.5 text-xs text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CAMPAIGN SETUP & DAILY BUDGET SIMULATOR -->
+    <section id="sec-campanha" class="sec-panel hidden space-y-5">
+      <div class="bg-ink text-white rounded-3xl p-6 shadow-xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-display font-extrabold text-limeFlash uppercase tracking-wider">Simulador de Caixa Diário (Meta Ads)</span>
+            <h2 class="font-display text-2xl font-extrabold mt-0.5">Projeção de Lucro: Front-end + Back-end Afiliado</h2>
+          </div>
+          <div class="bg-white/10 rounded-2xl px-4 py-2.5 text-left sm:text-right">
+            <div class="text-[11px] text-slate-300">Orçamento diário</div>
+            <div id="budgetVal" class="font-display text-2xl font-extrabold text-limeFlash">R$ 50/dia</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white/10 rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Verba diária (Meta Ads)</span>
+              <span id="budgetLabel" class="text-limeFlash">R$ 50</span>
+            </div>
+            <input id="budgetSlider" type="range" min="30" max="200" step="10" value="50" class="w-full" />
+          </div>
+          <div class="bg-white/10 rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span>CPA médio estimado no Front-end</span>
+              <span id="cpaLabel" class="text-limeFlash">R$ 22</span>
+            </div>
+            <input id="cpaSlider" type="range" min="12" max="35" step="1" value="22" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Vendas/dia (App)</div>
+            <div id="simSales" class="font-display text-xl font-extrabold text-white mt-0.5">2,3</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Receita D0 (App + Bump)</div>
+            <div id="simFrontRev" class="font-display text-xl font-extrabold text-emeraldBrand mt-0.5">R$ 63</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Comissão Afiliado (~60% conv.)</div>
+            <div id="simAffRev" class="font-display text-xl font-extrabold text-limeFlash mt-0.5">R$ 34</div>
+          </div>
+          <div class="bg-emeraldBrand/20 border border-emeraldBrand/40 rounded-2xl p-3.5">
+            <div class="text-[11px] text-emerald-200">Lucro Líquido Est./dia</div>
+            <div id="simProfit" class="font-display text-xl font-extrabold text-limeFlash mt-0.5">+R$ 47</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Premissas da simulação: App R$ 24,90 + 30% taxa de Order Bump (R$ 9,90) → Ticket médio D0 R$ 27,87; comissão estimada de R$ 25 por emissão de carteirinha com 60% dos compradores emitindo.
+        </p>
+      </div>
+
+      <!-- Exact Meta Ads Setup -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="font-display text-base font-extrabold text-ink">Configuração da Campanha (Dia 1)</h3>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li><strong>Objetivo:</strong> Vendas → Evento de conversão: <strong>Compra (Purchase)</strong>.</li>
+            <li><strong>Estrutura:</strong> 1 Campanha (ABO) → 1 Conjunto Aberto → 3 Anúncios (os 3 criativos).</li>
+            <li><strong>Público:</strong> Brasil, 18 a 45 anos, Todos os gêneros, <strong>sem interesses</strong> (criativo filtra o público).</li>
+            <li><strong>Posicionamento:</strong> Advantage+ (ou foco inicial em Reels + Stories + Feed Instagram).</li>
+            <li><strong>Orçamento:</strong> R$ 30 a R$ 50/dia para validação inicial.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="font-display text-base font-extrabold text-ink">Regras de Corte e Escala</h3>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li><strong>Regra de Corte:</strong> Criativo gastou R$ 35–40 sem venda e CTR &lt; 1,2%? Pause e suba nova variação de gancho.</li>
+            <li><strong>Zona de Empate Saudável:</strong> CPA até R$ 26 já empata no D0 (com Order Bump) e lucra limpo na comissão de afiliado.</li>
+            <li><strong>Escala Segura:</strong> 2 dias seguidos com CPA abaixo de R$ 22? Aumente o orçamento em 20–30% a cada 48h ou duplique o conjunto vencedor.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ANTI-BLOCK COMPLIANCE -->
+    <section id="sec-blindagem" class="sec-panel hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-extrabold text-ink">Blindagem Anti-Bloqueio no Meta Ads</h2>
+          <p class="text-xs text-slate-500 mt-1">Copy agressiva converte muito — desde que você não use palavras que disparam o robô de fraude documental da Meta.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <div class="font-display text-xs font-extrabold text-rose-700 uppercase">NÃO USE (Risco de Bloqueio / Reembolso)</div>
+            <ul class="space-y-1.5 text-xs text-rose-950">
+              <li>• "Comprar carteirinha falsa / pronta"</li>
+              <li>• "Burlar a lei / dar um jeitinho sem estudar"</li>
+              <li>• "Meia-entrada garantida para sempre"</li>
+              <li>• "Vale para ônibus / passagens / metrô"</li>
+              <li>• "Esconder que existe a taxa da emissora"</li>
+            </ul>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+            <div class="font-display text-xs font-extrabold text-emerald-800 uppercase">USE NO LUGAR (Agressivo + Seguro)</div>
+            <ul class="space-y-1.5 text-xs text-emerald-950">
+              <li>• "Pare de rasgar dinheiro pagando o dobro"</li>
+              <li>• "Curso online gratuito 40h+ em Instituto Federal"</li>
+              <li>• "100% dentro da Lei da Meia-Entrada (12.933/2013)"</li>
+              <li>• "Shows, cinemas, teatros e eventos esportivos"</li>
+              <li>• "Assistente anti-recusa + foto 3x4 + caminho oficial"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink text-limeFlash border border-emerald-500/30 text-xs font-display font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Copiado!
+  </div>
+
+  <script>
+    const ADS = [
+      {
+        id: 'ad1',
+        label: 'Criativo 1 · Dor no Bolso',
+        tag: 'GANCHO 0–3s · CHOQUE DE PREÇO',
+        overlay: 'PARE DE RASGAR DINHEIRO PAGANDO INTEIRA',
+        hookQuote: '"Você ainda paga R$ 400 ou R$ 800 num ingresso inteiro só porque já terminou a faculdade?"',
+        cta: 'Quero Pagar Meia',
+        headline: 'Pague 50% em Shows e Cinemas (100% Legal · Lei 12.933)',
+        primary: `Enquanto você paga o dobro em cada show e cinema, milhares de pessoas que já se formaram estão usando o método dos cursos gratuitos de 40h+ do Instituto Federal para emitir a CIE/DNE oficial no mesmo dia.\n\nNo Web App MeiaFácil (R$ 24,90), você recebe:\n✅ Lista blindada de cursos 40h+ aceitos (sem áreas recusadas)\n✅ Estúdio de Foto 3x4 pronto no celular\n✅ Campos exatos para copiar e colar sem erro\n\nUm único ingresso já paga tudo com sobra. Toque em "Saiba mais" e libere agora.`,
+        script: [
+          ['00:00–00:04 (Gancho)', 'Você ainda paga R$ 400, R$ 800 num ingresso inteiro só porque já saiu da faculdade? Para de rasgar dinheiro agora.'],
+          ['00:04–00:15 (Mecanismo Legal)', 'Institutos Federais liberam cursos online gratuitos de 40 horas para qualquer estado do Brasil. Com a matrícula ativa, você tem direito pela Lei da Meia-Entrada à sua carteirinha oficial — e a versão digital sai no mesmo dia.'],
+          ['00:15–00:28 (Prova + App)', '[Mostrar tela do MeiaFácil] O problema é que quem tenta sozinho escolhe curso errado ou manda foto fora do 3x4 e toma recusa. O MeiaFácil filtra os cursos aceitos, recorta sua foto 3x4 na hora e entrega tudo pronto para copiar.'],
+          ['00:28–00:38 (CTA)', 'Menos de R$ 25 no app — um único show economiza R$ 200+. Toca em Saiba Mais e libera seu acesso hoje.']
+        ]
+      },
+      {
+        id: 'ad2',
+        label: 'Criativo 2 · Atalho Legal',
+        tag: 'GANCHO 0–3s · CURIOSIDADE',
+        overlay: 'O ATALHO LEGAL QUE QUASE NINGUÉM CONTA',
+        hookQuote: '"Quase ninguém sabe, mas você não precisa estar na faculdade para ter carteirinha oficial."',
+        cta: 'Liberar Acesso',
+        headline: 'Carteirinha Oficial no Mesmo Dia (Curso Gratuito 40h+)',
+        primary: `Achava que precisava pagar mensalidade de faculdade para ter direito à meia-entrada?\n\nPela Lei 12.933/2013, quem está matriculado em curso online gratuito de 40h+ no Instituto Federal (IFRS) já pode solicitar a CIE/DNE oficial válida em todo o Brasil.\n\nO Web App MeiaFácil elimina os 3 erros que travam o pedido e coloca sua foto 3x4 no padrão em 10 segundos.\n\n👉 Clique em "Saiba mais" e destrave o passo a passo completo.`,
+        script: [
+          ['00:00–00:04 (Gancho)', 'Quase ninguém te conta isso, mas você não precisa estar na faculdade para pagar meia em shows, cinemas e jogos.'],
+          ['00:04–00:16 (Prova do Processo)', 'É 100% dentro da lei: você pega uma matrícula gratuita de 40h no Instituto Federal pelo celular, baixa o comprovante em PDF e solicita sua CIE/DNE oficial.'],
+          ['00:16–00:28 (Demonstração do App)', '[Mostrar tela do Estúdio 3x4 + Checklist] No MeiaFácil você já pega o curso certo, recorta a selfie no molde 3x4 e copia os dados exatos para não errar o formulário.'],
+          ['00:28–00:36 (CTA)', 'Acesso imediato por R$ 24,90. Clica no botão abaixo antes do seu próximo evento.']
+        ]
+      },
+      {
+        id: 'ad3',
+        label: 'Criativo 3 · 3 Erros Recusa',
+        tag: 'GANCHO 0–3s · QUEBRA DE OBJEÇÃO',
+        overlay: '3 ERROS QUE REPROVAM SUA CARTEIRINHA',
+        hookQuote: '"Tentou tirar a carteirinha com curso gratuito e deu recusado? Foi por um desses 3 erros."',
+        cta: 'Ver Solução',
+        headline: 'Evite Recusa: Cursos 40h+ Filtrados + Foto 3x4 Pronta',
+        primary: `Se o seu pedido de carteirinha foi recusado ou você tem medo de perder tempo tentando sozinho, atenção aos 3 erros fatais:\n\n❌ Erro 1: Escolher curso de Informática ou abaixo de 40h\n❌ Erro 2: Subir selfie fora da proporção 3x4\n❌ Erro 3: Preencher a modalidade errada ou cair em portal que só aceita graduação\n\nO Web App MeiaFácil resolve os 3 em menos de 5 minutos direto no seu celular.`,
+        script: [
+          ['00:00–00:04 (Gancho)', 'Se você tentou tirar a carteirinha de estudante com curso online gratuito e deu recusado, eu aposto que foi um desses 3 erros.'],
+          ['00:04–00:20 (Os 3 Erros)', 'Erro 1: escolheu curso de Informática ou com menos de 40h. Erro 2: mandou selfie sem enquadramento 3x4. Erro 3: foi no site que só aceita faculdade ou errou a modalidade no formulário.'],
+          ['00:20–00:34 (Solução + CTA)', '[Tela do MeiaFácil copiando campos] O MeiaFácil já vem com tudo filtrado, estúdio de foto 3x4 e botão de copiar e colar. Toca em Saiba Mais e resolve isso hoje.']
+        ]
+      }
+    ];
+
+    let currentAdId = 'ad1';
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copiado!')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label + ' copiado!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function setSection(sec) {
+      document.querySelectorAll('.sec-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('anim-whip');
+      });
+      const el = document.getElementById('sec-' + sec);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('anim-whip');
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.section === sec;
+        b.classList.toggle('bg-limeFlash', active);
+        b.classList.toggle('text-ink', active);
+        b.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function renderAdSelector() {
+      const wrap = document.getElementById('adSelector');
+      wrap.innerHTML = ADS.map(a => {
+        const active = a.id === currentAdId;
+        return `<button data-ad="${a.id}" class="ad-pill spring-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+          active ? 'bg-ink text-limeFlash border-ink' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${a.label}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.ad-pill').forEach(b => {
+        b.addEventListener('click', () => {
+          currentAdId = b.dataset.ad;
+          renderAdSelector();
+          renderActiveAd();
+        });
+      });
+    }
+
+    function renderActiveAd() {
+      const ad = ADS.find(a => a.id === currentAdId) || ADS[0];
+      document.getElementById('mockTag').textContent = ad.tag;
+      document.getElementById('mockOverlay').textContent = ad.overlay;
+      document.getElementById('mockHookQuote').textContent = ad.hookQuote;
+      document.getElementById('mockCta').textContent = ad.cta;
+      document.getElementById('mockHeadline').textContent = ad.headline;
+      document.getElementById('mockPrimaryShort').textContent = ad.primary;
+      document.getElementById('adHeadlineBox').textContent = ad.headline;
+      document.getElementById('adPrimaryBox').textContent = ad.primary;
+      document.getElementById('adScriptBox').innerHTML = ad.script.map(([time, text]) => `
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="font-display font-bold text-[11px] text-emerald-700 uppercase mb-0.5">${time}</div>
+          <div class="text-xs text-slate-700 leading-relaxed">${text}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnCopyAdText').addEventListener('click', () => {
+      const ad = ADS.find(a => a.id === currentAdId) || ADS[0];
+      copyText(`TÍTULO: ${ad.headline}\n\nTEXTO PRINCIPAL:\n${ad.primary}`, 'Copy do anúncio');
+    });
+    document.getElementById('btnCopyScript').addEventListener('click', () => {
+      const ad = ADS.find(a => a.id === currentAdId) || ADS[0];
+      const txt = ad.script.map(([t, s]) => `${t}: ${s}`).join('\n\n');
+      copyText(txt, 'Roteiro do vídeo');
+    });
+
+    // Simulator
+    function updateSim() {
+      const budget = Number(document.getElementById('budgetSlider').value);
+      const cpa = Number(document.getElementById('cpaSlider').value);
+      document.getElementById('budgetVal').textContent = `R$ ${budget}/dia`;
+      document.getElementById('budgetLabel').textContent = `R$ ${budget}`;
+      document.getElementById('cpaLabel').textContent = `R$ ${cpa}`;
+
+      const sales = budget / cpa;
+      const frontRev = sales * (24.90 + 0.30 * 9.90);
+      const affRev = sales * 0.60 * 25.00;
+      const profit = frontRev + affRev - budget;
+
+      document.getElementById('simSales').textContent = sales.toFixed(1).replace('.', ',');
+      document.getElementById('simFrontRev').textContent = 'R$ ' + Math.round(frontRev).toLocaleString('pt-BR');
+      document.getElementById('simAffRev').textContent = 'R$ ' + Math.round(affRev).toLocaleString('pt-BR');
+      const profitEl = document.getElementById('simProfit');
+      profitEl.textContent = (profit >= 0 ? '+R$ ' : '-R$ ') + Math.abs(Math.round(profit)).toLocaleString('pt-BR');
+      profitEl.classList.toggle('text-limeFlash', profit >= 0);
+      profitEl.classList.toggle('text-rose-400', profit < 0);
+    }
+
+    document.getElementById('budgetSlider').addEventListener('input', updateSim);
+    document.getElementById('cpaSlider').addEventListener('input', updateSim);
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.addEventListener('click', () => setSection(b.dataset.section));
+    });
+
+    renderAdSelector();
+    renderActiveAd();
+    updateSim();
+    setSection('criativos');
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
