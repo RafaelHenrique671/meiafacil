@@ -197,9 +197,9 @@ HTML = f"""<!DOCTYPE html>
   /* Captions bar (Punchline Hold) */
   #captionBox {{
     position: absolute;
-    left: 90px;
-    width: 900px;
-    bottom: 340px;
+    left: 72px;
+    width: 790px;
+    bottom: 460px;
     z-index: 50;
     text-align: center;
     pointer-events: none;
@@ -229,8 +229,8 @@ HTML = f"""<!DOCTYPE html>
     <img id="s1bg" class="bg-photo" src="{CONCERT_IMG}" alt="" />
     <div class="vignette"></div>
     <div id="s1sun" class="sunburst"></div>
-    <div id="s1marquee" class="marquee-bar" style="top: 165px;">
-      INTEIRA É O DOBRO • PAGUE 50% EM SHOWS E CINEMAS • LEI 12.933/2013 • INTEIRA É O DOBRO • PAGUE 50% EM SHOWS E CINEMAS •
+    <div id="s1marquee" class="marquee-bar" style="top: 230px;">
+      INTEIRA É O DOBRO • PAGUE 50% EM SHOWS E CINEMAS • LEI 12.933/2013 • INTEIRA É O DOBRO • PAGUE 50% EM SHOWS E CINEMAS • LEI 12.933/2013 •
     </div>
     <div class="safe" style="top: 330px;">
       <div id="s1badge" class="badge badge-red" style="margin-bottom: 38px;">PARE DE PAGAR O DOBRO</div>
@@ -399,7 +399,7 @@ HTML = f"""<!DOCTYPE html>
       <div class="mask-wrap"><div id="s6h2" class="h1 lime">INTEIRA HOJE</div></div>
 
       <div id="s6cta" style="margin-top: 64px; background: #00D67F; color: #0B0F17; font-size: 46px; font-weight: 900; padding: 34px 72px; border-radius: 28px; letter-spacing: 1px;">
-        TOQUE EM SAIBA MAIS →
+        TOQUE EM SAIBA MAIS ↓
       </div>
 
       <div style="margin-top: 38px; font-size: 26px; font-weight: 700; color: #94A3B8;">

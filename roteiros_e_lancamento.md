@@ -14,12 +14,12 @@
   - *Fala:* "Se você já terminou a escola ou a faculdade e acha que não pode mais pagar meia em show e cinema, para tudo."
 - **00:04–00:15 (Mecanismo 100% legal):**
   - *Visual:* Gravação de tela mostrando o Web App MeiaFácil aberto no celular (aba Cursos 40h+).
-  - *Fala:* "Institutos Federais liberam cursos online gratuitos de 40 horas para qualquer estado do Brasil. Com a matrícula ativa, você já pode pedir sua Carteirinha Oficial pela Lei da Meia-Entrada — e a digital sai no mesmo dia."
+  - *Fala:* "Institutos Federais liberam cursos online gratuitos de 40 horas para qualquer estado do Brasil. Com a matrícula ativa, você já pode pedir sua Carteirinha pela Lei da Meia-Entrada (sujeita à análise da entidade emissora)."
 - **00:15–00:28 (Quebra de objeção + demonstração do App):**
   - *Visual:* Mostra o Estúdio de Foto 3x4 ajustando uma selfie e o checklist anti-recusa.
   - *Fala:* "O problema é que muita gente escolhe o curso errado, manda foto fora do padrão ou cai em link que recusa. Por isso criamos o MeiaFácil: ele filtra os cursos aceitos, recorta sua foto 3x4 na hora e te entrega o passo a passo exato."
 - **00:28–00:38 (CTA):**
-  - *Texto na tela:* **Web App MeiaFácil · R$ 24,90 (acesso vitalício)**
+  - *Texto na tela:* **Web App MeiaFácil · R$ 27,90 (acesso vitalício · taxa da emissora à parte)**
   - *Fala:* "Um único ingresso de show já paga tudo com sobra. Toca em Saiba Mais agora e libera seu acesso no celular."
 
 ---
@@ -64,7 +64,7 @@
   - Subdomínio ou pasta restrita (`app.meiafacil.com.br`) → `meiafacil_app.html` (enviar o link automaticamente no e-mail de entrega do checkout).
 
 ### 3. Configuração do Checkout (Esteira D0)
-- **Produto Principal:** Web App MeiaFácil — **R$ 24,90** (ou teste A/B com **R$ 19,90**).
+- **Produto Principal:** Web App MeiaFácil — **R$ 27,90** (ou teste A/B com **R$ 19,90**).
 - **Order Bump 1:** Guia VIP de Benefícios Estudantis — **R$ 9,90** (ativado no checkout).
 - **Order Bump 2 (opcional):** Suporte Prioritário de Revisão no WhatsApp — **R$ 14,90**.
 - **Meios de pagamento:** Pix (com desconto opcional ou liberação imediata) + Cartão de Crédito.
