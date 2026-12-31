@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeiaFácil — Pare de Rasgar Dinheiro Pagando o Dobro em Shows e Cinemas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MeiaFácil — Carteirinha de Estudante para Pagar Meia em Shows e Cinemas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -135,8 +135,19 @@
       opacity: 1;
       transition: opacity 0.06s ease-in;
     }
+    .safe-bottom-bar {
+      padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
-  <!-- Meta Pixel (mesmo pixel dos produtos anteriores, decisão do Rafael em 29/12/2026) -->
+  <!-- Meta Pixel -->
   <script>
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
@@ -146,12 +157,6 @@
     fbq('init', '1902444794501219');
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', { content_name: 'MeiaFacil', content_type: 'product', value: 27.90, currency: 'BRL' });
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href*="pay.cakto.com.br"], [data-checkout], button');
-      if (a && (a.href && a.href.indexOf('pay.cakto.com.br') > -1 || a.hasAttribute && a.hasAttribute('data-checkout'))) {
-        fbq('track', 'InitiateCheckout', { content_name: 'MeiaFacil', value: 27.90, currency: 'BRL' });
-      }
-    });
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1902444794501219&ev=PageView&noscript=1"/></noscript>
 </head>
@@ -198,7 +203,7 @@
           </div>
           <span class="font-display text-xl font-extrabold tracking-tight">Meia<span class="text-emeraldBrand">Fácil</span></span>
         </div>
-        <a href="#oferta" class="spring-btn min-h-[40px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-limeFlash text-ink text-xs font-display font-extrabold">
+        <a href="#oferta" class="spring-btn min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-limeFlash text-ink text-xs font-display font-extrabold">
           R$ 27,90 · Acesso Hoje
         </a>
       </div>
@@ -207,15 +212,15 @@
         <div class="md:col-span-7 space-y-5 text-left">
           <div class="inline-flex items-center gap-2 bg-rose-500/20 border border-rose-500/50 text-rose-200 px-3.5 py-1.5 rounded-full text-xs font-display font-bold">
             <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
-            PARE DE PAGAR O DOBRO EM TODO INGRESSO
+            PARE DE PAGAR O DOBRO EM SHOWS E CINEMAS
           </div>
 
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.04]">
-            Quem paga inteira hoje está <span class="text-limeFlash">rasgando dinheiro</span> sem saber desse caminho previsto em lei
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.06]">
+            Tenha sua <span class="text-limeFlash">Carteirinha de Estudante</span> e pague meia em shows e cinemas — mesmo já formado
           </h1>
 
           <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Mesmo já tendo se formado, você pode se matricular em um <strong>curso online gratuito de 40h+ em Instituto Federal</strong> e solicitar sua <strong>CIE/DNE oficial</strong>. O Web App MeiaFácil te guia passo a passo para montar o pedido do jeito certo e evitar recusa na análise.
+            Use um <strong>curso online gratuito de 40h+ em Instituto Federal</strong> para solicitar sua <strong>CIE/DNE</strong> pela Lei da Meia-Entrada. No MeiaFácil, você recebe os cursos filtrados, gera sua foto 3x4 no celular e copia os dados exatos sem risco de recusa.
           </p>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -225,7 +230,11 @@
             </a>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
+          <p class="text-xs text-slate-300">
+            Guia + Web App por R$ 27,90 · taxa da entidade emissora paga à parte (~R$ 65,90).
+          </p>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
             <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-limeFlash"></i> Liberação imediata no Pix</span>
             <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-limeFlash"></i> Lei 12.933/2013</span>
             <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-limeFlash"></i> Garantia total de 7 dias</span>
@@ -312,14 +321,14 @@
             <span>Shows / Festivais no ano (R$ 400)</span>
             <span id="lpShowsLabel" class="font-display text-emerald-700">2 shows</span>
           </div>
-          <input id="lpShows" type="range" min="0" max="8" value="2" class="w-full" />
+          <input id="lpShows" aria-label="Quantidade de shows ou festivais no ano" type="range" min="0" max="8" value="2" class="w-full" />
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
           <div class="flex justify-between text-xs font-bold text-ink">
             <span>Idas ao cinema por mês (R$ 44)</span>
             <span id="lpMoviesLabel" class="font-display text-emerald-700">2/mês</span>
           </div>
-          <input id="lpMovies" type="range" min="0" max="6" value="2" class="w-full" />
+          <input id="lpMovies" aria-label="Quantidade de idas ao cinema por mês" type="range" min="0" max="6" value="2" class="w-full" />
         </div>
       </div>
     </div>
@@ -466,11 +475,12 @@
 
   <footer class="bg-ink text-slate-400 text-xs text-center py-8 px-4 space-y-2">
     <p class="font-display font-bold text-slate-200">MeiaFácil · Assistente Independente de Documentação Estudantil</p>
-    <p>Este site não é afiliado à Meta, TikTok ou a órgãos governamentais. Não emitimos documentos falsos.</p>
+    <p class="max-w-xl mx-auto leading-relaxed">Este site não é afiliado à Meta, TikTok, órgãos governamentais, IFRS, entidades emissoras (UNE/UBES/ANPG/FESN), Spotify, YouTube ou Deezer. Não emitimos documentos falsos.</p>
+    <p class="text-[11px] text-slate-400">Suporte &amp; dúvidas antes da compra: consulte as informações na página de checkout.</p>
   </footer>
 
   <!-- Sticky Mobile Thumb-Zone CTA -->
-  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink/95 backdrop-blur-md border-t border-white/15 px-3 py-2.5">
+  <div id="stickyCtaBar" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink/95 backdrop-blur-md border-t border-white/15 px-3 pt-2.5 safe-bottom-bar transition-transform duration-300">
     <a href="#oferta" class="spring-btn min-h-[48px] flex items-center justify-between w-full bg-emeraldBrand text-ink font-display font-extrabold text-sm px-4 py-3 rounded-xl shadow-lg">
       <span>Parar de Pagar Inteira</span>
       <span id="stickyPrice" class="bg-ink text-limeFlash text-xs px-2.5 py-1 rounded-lg">R$ 27,90</span>
@@ -484,13 +494,32 @@
     };
 
     const LP_FAQS = [
-      { q: 'Isso é legal? A carteirinha é oficial?', a: 'Sim. Você faz matrícula real em um curso online gratuito de 40h+ de Instituto Federal e solicita a CIE/DNE oficial junto à entidade estudantil legitimada pela Lei nº 12.933/2013.' },
-      { q: 'O valor de R$ 27,90 já inclui a taxa da carteirinha?', a: 'Não. Os R$ 27,90 liberam acesso vitalício ao Web App MeiaFácil (catálogo filtrado, estúdio de foto 3x4, checklist e campos copiáveis). A taxa de emissão (~R$ 65,90 para Física + Digital) é paga diretamente à entidade emissora.' },
+      { q: 'Isso é legal? A carteirinha é oficial?', a: 'Sim. Você faz matrícula real em um curso online gratuito de 40h+ de Instituto Federal e solicita a CIE/DNE junto a uma entidade estudantil legitimada pela Lei nº 12.933/2013. A análise e aprovação final dependem sempre dos critérios vigentes da entidade emissora.' },
+      { q: 'Preciso concluir as 40 horas de curso antes de pedir a carteirinha?', a: 'Não. Para solicitar o documento, a entidade analisa o comprovante de matrícula ativa no curso. Você recebe o PDF logo após se inscrever gratuitamente e já pode enviar o pedido — e continua com acesso ao curso para estudar quando quiser.' },
+      { q: 'O valor de R$ 27,90 já inclui a taxa da carteirinha?', a: 'Não — e fazemos questão de deixar isso claro antes da compra. Os R$ 27,90 liberam acesso vitalício ao Web App MeiaFácil (catálogo filtrado, estúdio de foto 3x4, checklist e campos copiáveis). A taxa de emissão (~R$ 65,90 para Física + Digital) é paga diretamente à entidade emissora.' },
+      { q: 'Por que pagar R$ 27,90 se o curso é gratuito?', a: 'Você pode pesquisar tudo sozinho e tentar por conta própria. Os R$ 27,90 economizam horas de tentativa e erro: você já pega a lista filtrada de cursos aceitos, gera sua foto 3x4 no celular sem pagar fotógrafo e copia os campos exatos no formulário da emissora.' },
       { q: 'Funciona no meu estado e para quem já se formou?', a: 'Sim. Os cursos online do IFRS aceitam alunos de todo o Brasil, independentemente da idade ou escolaridade anterior.' },
       { q: 'Funciona para ônibus ou metrô?', a: 'Não. A CIE/DNE nacional vale para meia-entrada em shows, cinemas, teatros e eventos esportivos. Transporte escolar segue regras municipais.' },
-      { q: 'Quanto tempo demora para liberar a versão digital?', a: 'Depende da análise da entidade emissora. Com os documentos certos e a foto no padrão, você evita o vai-e-volta que mais atrasa o processo.' },
+      { q: 'Quanto tempo demora para liberar?', a: 'Depende da fila e da análise da entidade emissora. Quando o pedido vai completo (PDF correto, RG/CNH legível e foto 3x4 no padrão), a versão digital costuma sair em poucas horas úteis e a física chega pelos Correios em 10 a 30 dias.' },
       { q: 'E se eu não gostar do Web App?', a: 'Você tem 7 dias de garantia incondicional pela plataforma de pagamento.' }
     ];
+
+    function buildCheckoutUrlWithParams(baseUrl) {
+      try {
+        const target = new URL(baseUrl);
+        const incoming = new URLSearchParams(window.location.search);
+        const forwardKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'src', 'sck'];
+        forwardKeys.forEach((key) => {
+          const val = incoming.get(key);
+          if (val && !target.searchParams.has(key)) {
+            target.searchParams.set(key, val);
+          }
+        });
+        return target.toString();
+      } catch (e) {
+        return baseUrl;
+      }
+    }
 
     function triggerBrandFlash() {
       const el = document.getElementById('brandFlashOverlay');
@@ -508,8 +537,7 @@
       el.textContent = 'R$ ' + total.toLocaleString('pt-BR');
       if (animate) {
         el.classList.remove('price-flash');
-        void el.offsetWidth;
-        el.classList.add('price-flash');
+        requestAnimationFrame(() => el.classList.add('price-flash'));
       }
     }
 
@@ -527,14 +555,20 @@
           colors: ['#00D67F', '#B8FF3B', '#0B0F17']
         });
       }
-      if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'MeiaFacil', value: 27.90, currency: 'BRL' });
-      window.open(LP_CONFIG.checkoutUrl, '_blank', 'noopener,noreferrer');
+      if (window.fbq) {
+        fbq('track', 'InitiateCheckout', { content_name: 'MeiaFacil', value: LP_CONFIG.basePrice, currency: 'BRL' });
+      }
+      const finalUrl = buildCheckoutUrlWithParams(LP_CONFIG.checkoutUrl);
+      // Navegação na mesma aba evita bloqueio de pop-up no WebView do Instagram/Facebook
+      setTimeout(() => {
+        window.location.href = finalUrl;
+      }, 150);
     });
 
     const faqWrap = document.getElementById('lpFaq');
     faqWrap.innerHTML = LP_FAQS.map((f, i) => `
       <div class="py-4">
-        <button data-lpf="${i}" class="lp-faq-btn min-h-[44px] w-full flex items-center justify-between gap-3 text-left">
+        <button data-lpf="${i}" aria-expanded="false" aria-controls="lp-faq-a-${i}" class="lp-faq-btn min-h-[44px] w-full flex items-center justify-between gap-3 text-left">
           <span class="text-sm font-bold text-ink">${f.q}</span>
           <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300"></i>
         </button>
@@ -548,11 +582,31 @@
         const icon = btn.querySelector('svg');
         const opening = ans.classList.contains('hidden');
         ans.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
         if (icon) icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
       });
     });
 
-    if (window.lucide) lucide.createIcons();
+    // Oculta o botão fixo mobile quando o card #oferta já está na tela
+    const offerEl = document.getElementById('oferta');
+    const stickyBar = document.getElementById('stickyCtaBar');
+    if (offerEl && stickyBar && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          stickyBar.classList.toggle('translate-y-full', entry.isIntersecting);
+        });
+      }, { threshold: 0.25 });
+      obs.observe(offerEl);
+    }
+
+    function initLucide() {
+      if (window.lucide) lucide.createIcons();
+    }
+    if (document.readyState === 'complete') {
+      initLucide();
+    } else {
+      window.addEventListener('load', initLucide, { once: true });
+    }
   </script>
 </body>
 </html>
